@@ -179,14 +179,15 @@
   #lockScr .lk-ui{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:18px;
     padding:calc(env(safe-area-inset-top,0px) + 34px) 22px calc(env(safe-area-inset-bottom,0px) + 34px);opacity:0;transform:scale(1.02);pointer-events:none;transition:opacity .55s ease,transform .6s cubic-bezier(.22,1,.36,1)}
   #lockScr.awake .lk-ui{opacity:1;transform:none;pointer-events:auto}
-  #lockScr .lk-bg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(40px) saturate(1.6) brightness(.7);opacity:.75;transform:scale(1.15)}
+  #lockScr .lk-bg{position:absolute;inset:0;background:radial-gradient(120% 70% at 50% 8%,#3a342d 0,rgba(58,52,45,0) 62%),radial-gradient(90% 60% at 50% 100%,#1f2630 0,rgba(31,38,48,0) 70%),linear-gradient(180deg,#171513 0,#0c0b0a 60%,#060606 100%)}
   #lockScr .lk-top{position:relative;display:flex;flex-direction:column;align-items:center;gap:16px;width:100%}
   #lockScr .lk-cv{width:min(70vw,40vh);aspect-ratio:1;border-radius:22px;background-size:cover;background-position:center;display:grid;place-items:center;font-size:min(22vw,12vh);font-weight:700;color:#fff;
-    box-shadow:0 24px 60px -12px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.14)}
-  #lockScr .lk-ti{text-align:center;max-width:86vw} #lockScr .lk-ti b{display:block;font-size:19px;line-height:1.4} #lockScr .lk-ti small{display:block;margin-top:3px;font-size:14px;color:rgba(255,255,255,.66)}
+    position:relative;box-shadow:0 26px 60px -14px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.2),inset 0 1.5px 1px rgba(255,255,255,.55),inset 0 -10px 24px rgba(255,255,255,.06)}
+  #lockScr .lk-cv::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(155deg,rgba(255,255,255,.34) 0,rgba(255,255,255,.08) 28%,rgba(255,255,255,0) 52%,rgba(255,255,255,.1) 100%)}
+  #lockScr .lk-ti{text-align:center;max-width:86vw} #lockScr .lk-ti b{display:block;font-size:19px;line-height:1.4;color:rgba(255,255,255,.9)} #lockScr .lk-ti small{display:block;margin-top:3px;font-size:14px;color:rgba(255,255,255,.55)}
   #lockScr .lk-ly{position:relative;width:min(88vw,420px);height:112px;flex:none;display:grid;place-items:center;text-align:center}
-  #lockScr .lk-ln{width:100%;transition:opacity .45s ease,transform .6s cubic-bezier(.22,1,.36,1);text-shadow:0 2px 18px rgba(0,0,0,.65)} #lockScr .lk-ln.out{opacity:0;transform:translateY(6px) scale(.985)}
-  #lockScr .lk-ln b{display:block;font-size:25px;line-height:1.5;letter-spacing:.06em;font-weight:700} #lockScr .lk-ln small{display:block;margin-top:6px;font-size:14px;line-height:1.55;color:rgba(255,255,255,.78);letter-spacing:.02em}
+  #lockScr .lk-ln{width:100%;transition:opacity .45s ease,transform .6s cubic-bezier(.22,1,.36,1)} #lockScr .lk-ln.out{opacity:0;transform:translateY(6px) scale(.985)}
+  #lockScr .lk-ln b{display:block;font-size:25px;line-height:1.5;letter-spacing:.06em;font-weight:700;color:rgba(255,255,255,.86)} #lockScr .lk-ln small{display:block;margin-top:6px;font-size:14px;line-height:1.55;color:rgba(255,255,255,.58);letter-spacing:.02em}
   #lockScr .lk-ln.dots b{font-size:26px;color:rgba(255,255,255,.6);letter-spacing:.3em}
   #lockScr .lk-sl{position:relative;width:min(84vw,340px);height:66px;border-radius:99px;flex:none;overflow:hidden;
     background:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.04) 42%,rgba(255,255,255,.02) 60%,rgba(255,255,255,.14));border:1px solid rgba(255,255,255,.22);
@@ -5423,8 +5424,8 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       const drawHead=()=>{
         if(shownI===curI) return; shownI=curI; const x=psongs[curI]; if(!x) return;
         const my=curI; tiB.textContent=sTitle(x); tiS.textContent=sArtist(x); shownL=-2;
-        if(!coverUrl(x)){ cvE.style.cssText=cvStyle(x); cvE.textContent=[...sTitle(x)][0]||'♪'; bgE.style.backgroundImage='none'; return; }
-        cvE.textContent=''; hiCover(x,u=>{ if(my!==curI) return; cvE.style.cssText='background-image:url("'+u+'")'; bgE.style.backgroundImage='url("'+u+'")'; });
+        if(!coverUrl(x)){ cvE.style.cssText=cvStyle(x); cvE.textContent=[...sTitle(x)][0]||'♪'; return; }
+        cvE.textContent=''; hiCover(x,u=>{ if(my!==curI) return; cvE.style.cssText='background-image:url("'+u+'")'; });
       };
       const tick=()=>{ if(!sc.classList.contains('awake')) return; drawHead(); setLine(curLineAt(audio.currentTime||0)); };
       const sleepSoon=()=>{ clearTimeout(sleepT); sleepT=setTimeout(sleep,12000); };
