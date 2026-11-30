@@ -196,8 +196,8 @@
   #lockScr .lk-sl::before{content:'';position:absolute;left:0;right:0;top:0;height:46%;border-radius:99px 99px 60% 60%/99px 99px 24px 24px;background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,0));pointer-events:none}
   #lockScr .lk-fl{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;background:linear-gradient(90deg,rgba(255,255,255,.04),rgba(255,255,255,.24));pointer-events:none}
   #lockScr .lk-tx{position:absolute;inset:0;display:grid;place-items:center;padding-left:48px;font-size:17px;letter-spacing:.2em;pointer-events:none;
-    background:linear-gradient(100deg,rgba(255,255,255,.4) 30%,#fff 50%,rgba(255,255,255,.4) 70%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:lkShine 2.6s linear infinite}
-  @keyframes lkShine{from{background-position:120% 0}to{background-position:-120% 0}}
+    background:linear-gradient(100deg,rgba(255,255,255,.4) 30%,#fff 50%,rgba(255,255,255,.4) 70%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:lkShine 3.2s ease-in-out infinite;transition:opacity .18s}
+  @keyframes lkShine{from{background-position:-120% 0}to{background-position:120% 0}}
   #lockScr .lk-kn{position:absolute;left:5px;top:5px;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;cursor:grab;touch-action:none;
     background:radial-gradient(120% 120% at 28% 20%,rgba(255,255,255,.55),rgba(255,255,255,.12) 55%,rgba(255,255,255,.26));border:1px solid rgba(255,255,255,.55);
     -webkit-backdrop-filter:blur(6px) saturate(2.2) brightness(1.25);backdrop-filter:blur(6px) saturate(2.2) brightness(1.25);
