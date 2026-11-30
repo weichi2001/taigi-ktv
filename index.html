@@ -575,13 +575,15 @@
     transform-origin:calc(100% - 60px) 100%;transform:translateY(20px) scale(.9);opacity:0;pointer-events:none;transition:transform .45s cubic-bezier(.22,1.15,.36,1),opacity .25s}
   body.stu #stuQp[hidden]{display:none} body.stu #stuQp.show{transform:none;opacity:1;pointer-events:auto}
   #stuQp .qt{display:flex;justify-content:space-between;align-items:center;padding:16px 18px 8px} #stuQp .qt b{font-size:20px}
-  #stuQp .qt button{border:0;background:#2a2a2a;color:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer}
+  #stuQp .qt button{border:0;background:#2a2a2a;color:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;display:grid;place-items:center;padding:0;line-height:0}
+  #stuQp .qauto{display:flex;align-items:center;gap:12px;margin:2px 18px 6px;padding:11px 14px;border-radius:12px;background:#222;cursor:pointer;border:0;color:#fff;font:inherit;text-align:left;width:calc(100% - 36px)} #stuQp .qauto div{flex:1;min-width:0} #stuQp .qauto b{display:block;font-size:14.5px} #stuQp .qauto small{display:block;margin-top:2px;color:#a7a7a7;font-size:12.5px;line-height:1.5}
+  #stuQp .qauto .sw{flex:none;position:relative;width:40px;height:24px;border-radius:99px;background:#3a3a3a;transition:background .2s} #stuQp .qauto .sw::after{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .22s cubic-bezier(.22,1.15,.36,1)} #stuQp .qauto.on .sw{background:var(--accent)} #stuQp .qauto.on .sw::after{transform:translateX(16px)}
   #stuQlist{overflow:auto;padding:0 10px 16px;flex:1}
   #stuQlist .qh{font-size:13px;color:#a7a7a7;padding:12px 8px 6px}
   #stuQlist .qi{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:8px;cursor:pointer} #stuQlist .qi:hover{background:#2a2a2a}
   #stuQlist .qi .cv{width:40px;height:40px;border-radius:5px;flex:none;display:grid;place-items:center;font-weight:700}
   #stuQlist .qi div{flex:1;min-width:0} #stuQlist .qi b{display:block;font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} #stuQlist .qi small{display:block;color:#a7a7a7;font-size:12.5px}
-  #stuQlist .qx{border:0;background:transparent;color:#a7a7a7;cursor:pointer;width:28px;height:28px;border-radius:50%} #stuQlist .qx:hover{color:#fff;background:#3a3a3a}
+  #stuQlist .qx{border:0;background:transparent;color:#a7a7a7;cursor:pointer;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;padding:0;line-height:0} #stuQlist .qx:hover{color:#fff;background:#3a3a3a}
   #stuQlist .qe{color:#8a8a8a;font-size:14px;padding:10px 8px;line-height:1.7}
   @media(min-width:941px){
     body.stu.q-on.player main{margin-right:386px} body.stu.q-on #stuTop{right:386px}
@@ -5080,7 +5082,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     const my=++playTok; if(STU) window.__stuPlayReq=true;   // 只有學生點歌才自動播（開頁時還原的編輯中專案不能自己播）
     if(STU) try{ pushRecent(s); }catch(e){}
     if(STU&&!vidEl._primed&&!ytp){ try{ vidEl.loop=true; vidEl.src=SILENT; vidEl.muted=false; const pr=vidEl.play(); if(pr&&pr.then) pr.then(()=>{ vidEl._primed=true; },()=>{}); }catch(e){} }   // unlock playback inside the tap, before any download
-    curI=psongs.indexOf(s); document.body.classList.add('played'); if(STU){ if(!force) buildQueue(curI); stuMark(); }
+    curI=psongs.indexOf(s); document.body.classList.add('played'); if(STU){ if(!force){ buildQueue(curI,window.__fullQ); window.__fullQ=false; } stuMark(); }
     if(rec) stopRec(''); try{ audio.pause(); }catch(e){}
     const o=JSON.parse(JSON.stringify(s.o)); pmsg('');
     if(!o.yt&&ytp) clearYT(true);
@@ -5219,9 +5221,9 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   // ---------- 學生版（?student）：Spotify 風格介面，自動載入 Drive 歌單、沒有密碼和編輯功能
   const FAV_K='__fav__';
   const HOME_K='__home__';
-  let stuGrp=HOME_K, stuShuf=false, stuRep='off', stuQ=[], favs=new Set();
+  let stuGrp=HOME_K, stuShuf=false, stuRep='off', stuQ=[], favs=new Set(), stuAuto=false, stuAutoSet=new Set();
   try{ favs=new Set(JSON.parse(localStorage.getItem('taigi-ktv-fav')||'[]')); }catch(e){}
-  try{ stuShuf=localStorage.getItem('taigi-ktv-shuf')==='1'; stuRep=localStorage.getItem('taigi-ktv-rep')||'off'; }catch(e){}
+  try{ stuAuto=localStorage.getItem('taigi-ktv-auto')==='1'; stuShuf=localStorage.getItem('taigi-ktv-shuf')==='1'; stuRep=localStorage.getItem('taigi-ktv-rep')||'off'; }catch(e){}
   const hueOf=t=>{ let h=0; for(const c of String(t||'')) h=(h*31+c.codePointAt(0))%360; return h; };
   const coverBg=t=>{ const h=hueOf(t); return `linear-gradient(135deg,hsl(${h},62%,46%),hsl(${(h+48)%360},68%,28%))`; };
   const sTitle=x=>x.o.title||x.f.name.replace(/\.ktv\.json$|\.json$/i,'');
@@ -5283,15 +5285,27 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   }
   // ---- 播放佇列：從歌單點歌時，佇列 = 當時畫面上的歌（隨機播放就先洗牌）
   function shuffleArr(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
-  function buildQueue(start){
-    let q=stuVisible(); if(!q.includes(start)) q=[start,...q];
-    if(stuShuf){ const rest=shuffleArr(q.filter(i=>i!==start)); q=[start,...rest]; }
-    stuQ=q;
+  // 佇列預設只有正在播的這首；按「隨機播放」才會把畫面上的歌洗牌排進來，其餘靠 ＋ 或自動推薦
+  function buildQueue(start,full){
+    stuAutoSet=new Set();
+    if(full){ let q=stuVisible(); if(!q.includes(start)) q=[start,...q]; const rest=q.filter(i=>i!==start); stuQ=[start,...(stuShuf?shuffleArr(rest):rest)]; }
+    else stuQ=[start];
+    stuFill();
+  }
+  function stuFill(){
+    if(!stuAuto||!psongs.length) return;
+    const cur=psongs.indexOf(psongs[curI]); if(curI<0) return;
+    if(!stuQ.includes(curI)) stuQ=[curI,...stuQ];
+    const at=stuQ.indexOf(curI), up=stuQ.length-at-1; if(up>=5) return;
+    let pool=psongs.map((_,i)=>i).filter(i=>!stuQ.includes(i));
+    if(!pool.length) pool=psongs.map((_,i)=>i).filter(i=>i!==curI);
+    shuffleArr(pool).slice(0,10-up).forEach(i=>{ stuQ.push(i); stuAutoSet.add(i); });
   }
   function stuMark(){
     const x=psongs[curI]; if(!x) return;
     $('stuNow').innerHTML=`<span class="cv" style="${cvStyle(x)}">${coverUrl(x)?'':esc([...sTitle(x)][0]||'♪')}</span><div><b>${esc(sTitle(x))}</b><small>${esc(sArtist(x))}</small></div><button id="stuHeart" class="${favs.has(sKey(x))?'on':''}" title="加入我的最愛">${HEART}</button>`;
     document.querySelectorAll('#plist .song').forEach(el=>el.classList.toggle('now',+el.dataset.i===curI));
+    stuFill();
     const h=hueOf(sTitle(x)); $('stage').style.background=`linear-gradient(160deg,hsl(${h},42%,24%),#0b0d1a 78%)`;
     stuQDraw();
   }
@@ -5300,7 +5314,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     if(auto&&stuRep==='one'){ try{ audio.currentTime=0; const pr=audio.play(); if(pr&&pr.catch) pr.catch(()=>{}); }catch(e){} return; }
     let at=q.indexOf(curI), to=at+d;
     if(at<0) to=d>0?0:q.length-1;
-    else if(to>=q.length){ if(auto&&stuRep!=='all') return; if(stuShuf&&q.length>1){ let n=shuffleArr(q.slice()); if(n[0]===curI) n.push(n.shift()); stuQ=n; to=0; } else to=0; }
+    else if(to>=q.length){ if(auto&&stuRep!=='all') return; if(q.length<=1&&stuRep!=='all') return; if(stuShuf&&q.length>1){ let n=shuffleArr(q.slice()); if(n[0]===curI) n.push(n.shift()); stuQ=n; to=0; } else to=0; }
     else if(to<0) to=q.length-1;
     const next=(stuQ.length?stuQ:q)[to]; if(next==null) return;
     playSong(psongs[next],true);
@@ -5313,7 +5327,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     if(cur) html+=`<div class="qh">正在播放</div>`+row(curI,-1,false);
     const next=at<0?stuQ:stuQ.slice(at+1);
     html+=`<div class="qh">接下來播放${stuRep==='all'?'（播完會回到最前面）':''}</div>`;
-    html+=next.length?next.map((i,n)=>row(i,(at<0?0:at+1)+n,true)).join(''):'<div class="qe">'+(stuRep==='one'?'目前是單曲循環':'佇列已經播完。在歌單點 ＋ 可以加歌。')+'</div>';
+    html+=next.length?next.map((i,n)=>row(i,(at<0?0:at+1)+n,true)).join(''):'<div class="qe">'+(stuRep==='one'?'目前是單曲循環':'接下來沒有歌。在歌單點 ＋ 可以加歌，或打開上面的「自動推薦」。')+'</div>';
     box.innerHTML=html;
   }
   function stuModes(){
@@ -5338,7 +5352,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     const top=document.createElement('div'); top.id='stuTop';
     top.innerHTML=`<a id="stuHomeM" href="https://weichi2001.github.io/taigi-site/" title="回街仔路" aria-label="回街仔路">${IC.home}</a><button id="stuBack">‹ 歌單</button><input id="stuQ" type="search" placeholder="想聽什麼歌？" autocomplete="off">`;
     const qp=document.createElement('section'); qp.id='stuQp'; qp.hidden=true;
-    qp.innerHTML=`<div class="qt"><b>播放佇列</b><button id="stuQclose" aria-label="關閉">${IC.close}</button></div><div id="stuQlist"></div>`;
+    qp.innerHTML=`<div class="qt"><b>播放佇列</b><button id="stuQclose" aria-label="關閉">${IC.close}</button></div><button id="stuQauto" class="qauto${stuAuto?' on':''}" role="switch" aria-checked="${stuAuto}"><div><b>自動推薦</b><small>打開後，會用隨機的歌補滿接下來播放</small></div><span class="sw"></span></button><div id="stuQlist"></div>`;
     const ld=document.createElement('div'); ld.id='stuLoad';
     document.body.prepend(top); document.body.prepend(side); document.body.append(qp,ld);
     const bar=document.querySelector('.stagebar');
@@ -5347,13 +5361,13 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     const shf=mk('stuShuf',IC.shuf,'隨機播放'), prev=mk('stuPrev',IC.prev,'上一首'), next=mk('stuNext',IC.next,'下一首'), rep=mk('stuRep',IC.rep,'重複播放'), qb=mk('stuQbtn',IC.queue,'播放佇列');
     bar.insertBefore(shf,$('playBtn')); bar.insertBefore(prev,$('playBtn')); $('playBtn').after(next); next.after(rep); $('fsBtn').before(qb);
     stuModes();
-    shf.onclick=()=>{ stuShuf=!stuShuf; if(curI>=0) buildQueue(curI); stuModes(); stuQDraw(); toast2s(stuShuf?'隨機播放：開':'隨機播放：關'); };
+    shf.onclick=()=>{ stuShuf=!stuShuf; if(curI>=0) buildQueue(curI,stuShuf); stuModes(); stuQDraw(); toast2s(stuShuf?'隨機播放：開':'隨機播放：關'); };
     rep.onclick=()=>{ stuRep=stuRep==='off'?'all':stuRep==='all'?'one':'off'; stuModes(); stuQDraw(); toast2s(stuRep==='off'?'重複播放：關':stuRep==='all'?'重複播放：整個佇列':'重複播放：單曲'); };
     prev.onclick=()=>{ if(audio.currentTime>3){ audio.currentTime=0; return; } stuStep(-1); }; next.onclick=()=>stuStep(1);
     qb.onclick=()=>{ const o=qp.hidden; if(o){ window.__stuMiniClose&&window.__stuMiniClose(); qp.hidden=false; void qp.offsetWidth; stuQDraw(); qp.classList.add('show'); document.body.classList.add('q-on'); } else stuQclose(); };
     function stuQclose(){ qp.classList.remove('show'); document.body.classList.remove('q-on'); setTimeout(()=>{ if(!qp.classList.contains('show')) qp.hidden=true; },420); }
     window.__stuQclose=stuQclose; $('stuQclose').onclick=stuQclose;
-    qp.addEventListener('click',e=>{ const x=e.target.closest('[data-qx]'); if(x){ stuQ.splice(+x.dataset.qx,1); stuQDraw(); return; } const r=e.target.closest('[data-qi]'); if(r&&+r.dataset.qi!==curI) playSong(psongs[+r.dataset.qi],true); });
+    qp.addEventListener('click',e=>{ const au=e.target.closest('#stuQauto'); if(au){ stuAuto=!stuAuto; au.classList.toggle('on',stuAuto); au.setAttribute('aria-checked',stuAuto); try{ localStorage.setItem('taigi-ktv-auto',stuAuto?'1':'0'); }catch(err){} if(stuAuto) stuFill(); else { const at=stuQ.indexOf(curI); stuQ=stuQ.filter((i,k)=>!(stuAutoSet.has(i)&&k>at)); stuAutoSet=new Set(); } stuQDraw(); return; } const x=e.target.closest('[data-qx]'); if(x){ stuQ.splice(+x.dataset.qx,1); stuQDraw(); return; } const r=e.target.closest('[data-qi]'); if(r&&+r.dataset.qi!==curI) playSong(psongs[+r.dataset.qi],true); });
     const toast2s=m=>{ const t=document.getElementById('miniToast'); if(!t) return; t.textContent=m; t.classList.add('on'); clearTimeout(window.__tt2); window.__tt2=setTimeout(()=>t.classList.remove('on'),1800); };
     $('stuLib').onclick=e=>{ const b=e.target.closest('.it'); if(!b) return; stuGrp=b.dataset.g===''?null:b.dataset.g; $('stuQ')&&($('stuQ').value='',$('pq').value=''); renderStu(); document.body.classList.add('list'); window.scrollTo(0,0); };
     $('stuQ').addEventListener('input',()=>{ $('pq').value=$('stuQ').value; renderStu(); });
@@ -5366,7 +5380,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
         else { const i=+qa.dataset.qa; if(curI<0){ buildQueue(i); playSong(psongs[i],true); toast2s('開始播放'); } else { const at=stuQ.indexOf(curI); stuQ=stuQ.filter(z=>z!==i||z===curI); const pos=stuQ.indexOf(curI); stuQ.splice(pos+1,0,i); stuQDraw(); toast2s('已加入佇列：'+sTitle(psongs[i])); } }
         return; } },true);
     $('plist').addEventListener('click',e=>{ const a=e.target.closest('.art'); if(a){ stuGrp=a.dataset.g; renderStu(); window.scrollTo(0,0); return; } });
-    $('plist').addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(!b) return; if(b.dataset.a==='shuf'){ stuShuf=!stuShuf; stuModes(); if(stuShuf){ const v=stuVisible(); if(v.length){ const i=v[Math.floor(Math.random()*v.length)]; playSong(psongs[i]); } } else if(curI>=0) buildQueue(curI); } else { const v=stuVisible(); if(v.length) playSong(psongs[v[0]]); } });
+    $('plist').addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(!b) return; if(b.dataset.a==='shuf'){ stuShuf=!stuShuf; stuModes(); if(stuShuf){ const v=stuVisible(); if(v.length){ const i=v[Math.floor(Math.random()*v.length)]; window.__fullQ=true; playSong(psongs[i]); } } else if(curI>=0) buildQueue(curI); } else { const v=stuVisible(); if(v.length){ window.__fullQ=true; playSong(psongs[v[0]]); } } });
     now.addEventListener('click',e=>{ if(e.target.closest('#stuHeart')) return; if(document.body.classList.contains('list')&&curI>=0&&psongs[curI]) playSong(psongs[curI]); });
     bar.addEventListener('click',e=>{ const h=e.target.closest('#stuHeart'); if(!h) return; const x=psongs[curI]; if(!x) return; const k=sKey(x); favs.has(k)?favs.delete(k):favs.add(k); saveFav(); h.classList.toggle('on',favs.has(k)); renderStu(); });
     // 回到歌單時音樂繼續播（像 Spotify），不要像編輯器那樣暫停
