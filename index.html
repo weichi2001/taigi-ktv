@@ -5434,8 +5434,12 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       const sleepSoon=()=>{ clearTimeout(sleepT); sleepT=setTimeout(sleep,12000); };
       const sleep=()=>{ clearTimeout(sleepT); sc.classList.remove('awake'); };
       const wake=()=>{ if(sc.classList.contains('awake')) return; resetKnob(); shownL=-2; ln.className='lk-ln out'; ln.innerHTML=''; sc.classList.add('awake'); drawHead(); tick(); sleepSoon(); };
-      const open=()=>{ if(curI<0) return; shownI=-2; shownL=-2; resetKnob(); sc.classList.remove('awake'); sc.classList.add('show'); void sc.offsetWidth; sc.classList.add('on'); clearInterval(timer); timer=setInterval(tick,160); };
-      const close=()=>{ clearInterval(timer); clearTimeout(sleepT); sc.classList.remove('on','awake'); setTimeout(()=>{ if(!sc.classList.contains('on')) sc.classList.remove('show'); },480); };
+      let wl=null, wlOn=false;
+      const wlGet=async()=>{ try{ if(!wlOn||wl||!navigator.wakeLock||document.visibilityState!=='visible') return; wl=await navigator.wakeLock.request('screen'); wl.addEventListener('release',()=>{ wl=null; }); }catch(e){ wl=null; } };
+      const wlFree=()=>{ wlOn=false; try{ wl&&wl.release(); }catch(e){} wl=null; };
+      document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') wlGet(); });
+      const open=()=>{ if(curI<0) return; shownI=-2; shownL=-2; resetKnob(); sc.classList.remove('awake'); sc.classList.add('show'); void sc.offsetWidth; sc.classList.add('on'); wlOn=true; wlGet(); clearInterval(timer); timer=setInterval(tick,160); };
+      const close=()=>{ clearInterval(timer); wlFree(); clearTimeout(sleepT); sc.classList.remove('on','awake'); setTimeout(()=>{ if(!sc.classList.contains('on')) sc.classList.remove('show'); },480); };
       lb.addEventListener('click',open);
       // 摸專輯時輕輕翻動：跟著手指傾斜；手一放開，帶著手指滑動的力道再輕輕晃幾下才停（彈簧），像用手指撥了一下
       { let rx=0, ry=0, vx=0, vy=0, down=false, raf=0, lastT=0, lastM=0, sx=0, sy=0;
