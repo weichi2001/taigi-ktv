@@ -183,7 +183,7 @@
   #lockScr .lk-top{position:relative;display:flex;flex-direction:column;align-items:center;gap:16px;width:100%}
   #lockScr .lk-cv{width:min(70vw,40vh);aspect-ratio:1;border-radius:22px;background-size:cover;background-position:center;display:grid;place-items:center;font-size:min(22vw,12vh);font-weight:700;color:#fff;
     position:relative;box-shadow:0 26px 60px -14px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.2),inset 0 1.5px 1px rgba(255,255,255,.55),inset 0 -10px 24px rgba(255,255,255,.06)}
-  #lockScr .lk-top{perspective:900px} #lockScr .lk-cv{transform-style:preserve-3d;will-change:transform;touch-action:none;transition:transform .55s cubic-bezier(.22,1.3,.36,1)} #lockScr .lk-cv.tilt{transition:transform .08s linear}
+  #lockScr .lk-top{perspective:900px} #lockScr .lk-cv{transform-style:preserve-3d;will-change:transform;touch-action:none}
   #lockScr .lk-cv::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(155deg,rgba(255,255,255,.34) 0,rgba(255,255,255,.08) 28%,rgba(255,255,255,0) 52%,rgba(255,255,255,.1) 100%)}
   #lockScr .lk-ti{text-align:center;max-width:86vw} #lockScr .lk-ti b{display:block;font-size:19px;line-height:1.4;color:rgba(255,255,255,.9)} #lockScr .lk-ti small{display:block;margin-top:3px;font-size:14px;color:rgba(255,255,255,.55)}
   #lockScr .lk-ly{position:relative;width:min(88vw,420px);height:112px;flex:none;display:grid;place-items:center;text-align:center}
@@ -5435,12 +5435,20 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       const open=()=>{ if(curI<0) return; shownI=-2; shownL=-2; resetKnob(); sc.classList.remove('awake'); sc.classList.add('show'); void sc.offsetWidth; sc.classList.add('on'); clearInterval(timer); timer=setInterval(tick,160); };
       const close=()=>{ clearInterval(timer); clearTimeout(sleepT); sc.classList.remove('on','awake'); setTimeout(()=>{ if(!sc.classList.contains('on')) sc.classList.remove('show'); },480); };
       lb.addEventListener('click',open);
-      // 摸專輯時輕輕翻一下：跟著手指位置微微傾斜（最多約 7 度），放開彈回
-      const tilt=e=>{ const r=cvE.getBoundingClientRect(); const px=Math.max(-1,Math.min(1,(e.clientX-r.left)/r.width*2-1)), py=Math.max(-1,Math.min(1,(e.clientY-r.top)/r.height*2-1)); cvE.style.transform='rotateX('+(-py*7).toFixed(2)+'deg) rotateY('+(px*7).toFixed(2)+'deg) scale(1.015)'; };
-      cvE.addEventListener('pointerdown',e=>{ if(!sc.classList.contains('awake')) return; cvE.classList.add('tilt'); try{ cvE.setPointerCapture(e.pointerId); }catch(err){} tilt(e); });
-      cvE.addEventListener('pointermove',e=>{ if(cvE.classList.contains('tilt')) tilt(e); });
-      const untilt=()=>{ cvE.classList.remove('tilt'); cvE.style.transform=''; };
-      cvE.addEventListener('pointerup',untilt); cvE.addEventListener('pointercancel',untilt);
+      // 摸專輯時輕輕翻動：跟著手指傾斜；手一放開，帶著手指滑動的力道再輕輕晃幾下才停（彈簧），像用手指撥了一下
+      { let rx=0, ry=0, vx=0, vy=0, down=false, raf=0, lastT=0, lastM=0;
+        const apply=()=>{ cvE.style.transform='rotateX('+rx.toFixed(2)+'deg) rotateY('+ry.toFixed(2)+'deg) scale('+(1+Math.min(.02,(Math.abs(rx)+Math.abs(ry))/600)).toFixed(3)+')'; };
+        const loop=ts=>{ const dt=Math.min(.032,(ts-lastT)/1000)||.016; lastT=ts;
+          if(!down){ const k=70, c=6; vx+=(-k*rx-c*vx)*dt; vy+=(-k*ry-c*vy)*dt; rx+=vx*dt; ry+=vy*dt; apply();
+            if(Math.abs(rx)<.05&&Math.abs(ry)<.05&&Math.abs(vx)<.6&&Math.abs(vy)<.6){ rx=ry=vx=vy=0; cvE.style.transform=''; raf=0; return; } }
+          raf=requestAnimationFrame(loop); };
+        const move=e=>{ const r=cvE.getBoundingClientRect(); const px=Math.max(-1,Math.min(1,(e.clientX-r.left)/r.width*2-1)), py=Math.max(-1,Math.min(1,(e.clientY-r.top)/r.height*2-1));
+          const tx=-py*8, ty=px*8, nx=rx+(tx-rx)*.4, ny=ry+(ty-ry)*.4, now=performance.now(), dt=Math.max(.008,(now-lastM)/1000); lastM=now;
+          vx=Math.max(-260,Math.min(260,(nx-rx)/dt)); vy=Math.max(-260,Math.min(260,(ny-ry)/dt)); rx=nx; ry=ny; apply(); };
+        cvE.addEventListener('pointerdown',e=>{ if(!sc.classList.contains('awake')) return; down=true; cancelAnimationFrame(raf); raf=0; vx=vy=0; lastM=performance.now(); try{ cvE.setPointerCapture(e.pointerId); }catch(err){} move(e); });
+        cvE.addEventListener('pointermove',e=>{ if(down) move(e); });
+        const up=()=>{ if(!down) return; down=false; lastT=performance.now(); if(!raf) raf=requestAnimationFrame(loop); };
+        cvE.addEventListener('pointerup',up); cvE.addEventListener('pointercancel',up); }
       sc.addEventListener('pointerdown',e=>{ if(!sc.classList.contains('awake')){ wake(); e.preventDefault(); } else sleepSoon(); });
       let dx=0, drag=null; const maxX=()=>sl.clientWidth-kn.offsetWidth-10;
       const resetKnob=()=>{ kn.classList.remove('back'); fl.classList.remove('back'); kn.style.transform=''; fl.style.width='0'; tx.style.opacity=1; };
