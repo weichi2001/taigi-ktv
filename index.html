@@ -5438,16 +5438,16 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       const close=()=>{ clearInterval(timer); clearTimeout(sleepT); sc.classList.remove('on','awake'); setTimeout(()=>{ if(!sc.classList.contains('on')) sc.classList.remove('show'); },480); };
       lb.addEventListener('click',open);
       // 摸專輯時輕輕翻動：跟著手指傾斜；手一放開，帶著手指滑動的力道再輕輕晃幾下才停（彈簧），像用手指撥了一下
-      { let rx=0, ry=0, vx=0, vy=0, down=false, raf=0, lastT=0, lastM=0;
+      { let rx=0, ry=0, vx=0, vy=0, down=false, raf=0, lastT=0, lastM=0, sx=0, sy=0;
         const apply=()=>{ cvE.style.transform='rotateX('+rx.toFixed(2)+'deg) rotateY('+ry.toFixed(2)+'deg) scale('+(1+Math.min(.02,(Math.abs(rx)+Math.abs(ry))/600)).toFixed(3)+')'; };
         const loop=ts=>{ const dt=Math.min(.032,(ts-lastT)/1000)||.016; lastT=ts;
           if(!down){ const k=70, c=6; vx+=(-k*rx-c*vx)*dt; vy+=(-k*ry-c*vy)*dt; rx+=vx*dt; ry+=vy*dt; apply();
             if(Math.abs(rx)<.05&&Math.abs(ry)<.05&&Math.abs(vx)<.6&&Math.abs(vy)<.6){ rx=ry=vx=vy=0; cvE.style.transform=''; raf=0; return; } }
           raf=requestAnimationFrame(loop); };
         const move=e=>{ const r=cvE.getBoundingClientRect(); const px=Math.max(-1,Math.min(1,(e.clientX-r.left)/r.width*2-1)), py=Math.max(-1,Math.min(1,(e.clientY-r.top)/r.height*2-1));
-          const tx=-py*8, ty=px*8, nx=rx+(tx-rx)*.4, ny=ry+(ty-ry)*.4, now=performance.now(), dt=Math.max(.008,(now-lastM)/1000); lastM=now;
+          const w2=r.width/2, dxs=Math.max(-1,Math.min(1,(e.clientX-sx)/w2)), dys=Math.max(-1,Math.min(1,(e.clientY-sy)/w2)), tx=Math.max(-10,Math.min(10,-py*2.5-dys*7.5)), ty=Math.max(-10,Math.min(10,px*2.5+dxs*7.5)), nx=rx+(tx-rx)*.4, ny=ry+(ty-ry)*.4, now=performance.now(), dt=Math.max(.008,(now-lastM)/1000); lastM=now;
           vx=Math.max(-260,Math.min(260,(nx-rx)/dt)); vy=Math.max(-260,Math.min(260,(ny-ry)/dt)); rx=nx; ry=ny; apply(); };
-        cvE.addEventListener('pointerdown',e=>{ if(!sc.classList.contains('awake')) return; down=true; cancelAnimationFrame(raf); raf=0; vx=vy=0; lastM=performance.now(); try{ cvE.setPointerCapture(e.pointerId); }catch(err){} move(e); });
+        cvE.addEventListener('pointerdown',e=>{ if(!sc.classList.contains('awake')) return; down=true; cancelAnimationFrame(raf); raf=0; vx=vy=0; lastM=performance.now(); sx=e.clientX; sy=e.clientY; try{ cvE.setPointerCapture(e.pointerId); }catch(err){} move(e); });
         cvE.addEventListener('pointermove',e=>{ if(down) move(e); });
         const up=()=>{ if(!down) return; down=false; lastT=performance.now(); if(!raf) raf=requestAnimationFrame(loop); };
         cvE.addEventListener('pointerup',up); cvE.addEventListener('pointercancel',up); }
