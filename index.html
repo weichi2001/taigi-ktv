@@ -332,6 +332,12 @@
   body.stu #timeLbl{color:#a7a7a7;font-size:12.5px;white-space:nowrap}
   body.stu #vol{accent-color:#fff;width:90px}
   body.stu #pnow{display:none}
+  @media (min-width:941px) and (max-width:1200px){
+    body.stu #stageWrap:not(:fullscreen):not(.pseudoFs) .stagebar{gap:6px;padding:0 12px}
+    #stuNow{flex:0 1 min(18vw,190px)} #stuNow .cv{width:48px;height:48px}
+    body.stu #seek{min-width:48px} body.stu #vol{width:56px} body.stu #timeLbl{font-size:12px}
+    body.stu .stagebar select{padding:7px 6px;font-size:12.5px;max-width:84px}
+  }
   @media (max-width:940px){
     body.stu{--sw:0px;--bar:calc(212px + var(--sab,0px))}
     body.stu .status#pmsg{position:fixed;left:14px;right:14px;bottom:calc(16px + var(--sab,0px));margin:0;z-index:35;font-size:13px;padding:9px 14px;border-radius:999px;background:rgba(36,36,36,.96);text-align:center;pointer-events:none}
