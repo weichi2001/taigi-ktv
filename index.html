@@ -2856,15 +2856,15 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     if(XMARK.test(String(r||'').trim())){ const u=tapUnits(h); return {aligned:false, nor:true, nh:u.length, ns:0, units:u}; }
     // 漢羅合寫: a 漢字 is one unit; a word written in 台羅 inside the 漢字 line is one unit per
     // syllable ("sù-sī" → sù / sī), each paired with one syllable of the 台羅 line like a 漢字
-    const hu=[], A=[...String(h||'')];
+    const hu=[], A=[...String(h||'')]; let sp=false;
     for(let i=0;i<A.length;i++){ const ch=A[i];
-      if(CJK.test(ch)){ hu.push({c:ch,tail:''}); continue; }
-      if(/\s/.test(ch)) continue;
+      if(CJK.test(ch)){ hu.push({c:ch,tail:''}); sp=false; continue; }
+      if(/\s/.test(ch)){ sp=true; continue; }
       if(/[\p{L}\p{N}]/u.test(ch)){ let j=i,w='';
         while(j<A.length&&!CJK.test(A[j])&&/[\p{L}\p{M}\p{N}\-\u2010\u2011]/u.test(A[j])){ w+=A[j]; j++; }
         i=j-1;
-        w.split(/([-\u2010\u2011]+)/).forEach(x=>{ if(!x) return; if(/^[-\u2010\u2011]+$/.test(x)){ if(hu.length) hu[hu.length-1].tail+=x; } else hu.push({c:x,tail:'',rom:true}); });
-        continue; }
+        w.split(/([-\u2010\u2011]+)/).forEach(x=>{ if(!x) return; if(/^[-\u2010\u2011]+$/.test(x)){ if(hu.length) hu[hu.length-1].tail+=x; } else { hu.push({c:x,tail:'',rom:true,sp}); sp=false; } });
+        sp=false; continue; }
       if(hu.length) hu[hu.length-1].tail+=ch;
     }
     // syllables, keeping the joiner ("-" or "--") that links each one to the next
@@ -2885,6 +2885,10 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       const INF=1e9, cost=Array.from({length:n+1},()=>new Array(m+1).fill(INF)), from=Array.from({length:n+1},()=>new Array(m+1).fill(null));
       cost[0][0]=0;
       for(let i=0;i<=n;i++) for(let j=0;j<=m;j++){ if(cost[i][j]>=INF||j>=m) continue;
+        const isX=XMARK.test(syl[j].s);
+        if(isX){ // "x" in the 台羅 line: a foreign word in the 漢字 line, no 台羅 shown (may cover a few words, e.g. "I love you")
+          for(let L=1;i+L<=n&&hu[i+L-1].rom;L++){ const c=cost[i][j]+(L-1)*0.5; if(c<cost[i+L][j+1]){ cost[i+L][j+1]=c; from[i+L][j+1]=[i,j,L]; } }
+          continue; }
         if(i<n){ const c=cost[i][j]+(hu[i].rom&&bare(hu[i].c)!==bare(syl[j].s)?1:0); if(c<cost[i+1][j+1]){ cost[i+1][j+1]=c; from[i+1][j+1]=[i,j,1]; } }
         for(const hp of HAP){ const L=[...hp.h].length; if(i+L>n) continue;
           if(hu.slice(i,i+L).map(x=>x.c).join('')!==hp.h) continue;
@@ -2893,7 +2897,8 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       if(cost[n][m]<INF){ path=[]; let i=n,j=m; while(i>0){ const f=from[i][j]; path.unshift(f); i=f[0]; j=f[1]; } }
     }
     if(path){
-      return {aligned:true, nh:n, ns:m, units:path.map(([i,j,L],q)=>({c:hu.slice(i,i+L).map(x=>x.c+x.tail).join(''), s:syl[j].s, ws:syl[j].ws&&q>0, j:syl[j].j, hap:L>1}))};
+      return {aligned:true, nh:n, ns:m, units:path.map(([i,j,L],q)=>{ const x=XMARK.test(syl[j].s);
+        return {c:hu.slice(i,i+L).map((u,z)=>(z&&u.sp?' ':'')+u.c+u.tail).join(''), s:x?'':syl[j].s, ws:(x?(hu[i].sp||syl[j].ws):syl[j].ws)&&q>0, j:x?'':syl[j].j, hap:L>1&&!x, nx:x}; })};
     }
     return {aligned:false, nh:n, ns:m, units:hu.map(x=>({c:x.c+x.tail, s:'', ws:false, j:''}))};
   }
