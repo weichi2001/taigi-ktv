@@ -5383,7 +5383,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       if(!lkEls.length||!lkEls[0].isConnected){ clearLk(); return; }
       let l=1e9,t=1e9,r=-1e9,b=-1e9; lkEls.forEach(el=>{ const q=el.getBoundingClientRect(); l=Math.min(l,q.left); t=Math.min(t,q.top); r=Math.max(r,q.right); b=Math.max(b,q.bottom); });
       // 全螢幕轉 90 度時，高亮框和提示要放進轉過的畫面裡，座標也轉回畫面自己的方向
-      const sw=$('stageWrap'), rot=sw.classList.contains('rot'), host=rot?sw:document.body;
+      const sw=$('stageWrap'), rot=sw.classList.contains('rot'), inFs=(document.fullscreenElement||document.webkitFullscreenElement)===sw||sw.classList.contains('pseudoFs'), host=(rot||inFs)?sw:document.body;
       if(hl.parentNode!==host) host.append(hl,tip);
       if(rot){ const W=innerWidth, L=t, T=W-r, w=b-t, h=r-l;
         hl.style.left=(L-PAD)+'px'; hl.style.top=(T-PAD)+'px'; hl.style.width=(w+PAD*2)+'px'; hl.style.height=(h+PAD*2)+'px';
