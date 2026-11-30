@@ -2854,11 +2854,18 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   }
   function align(h,r){
     if(XMARK.test(String(r||'').trim())){ const u=tapUnits(h); return {aligned:false, nor:true, nh:u.length, ns:0, units:u}; }
-    const hu=[];
-    for(const ch of h){
-      if(CJK.test(ch)) hu.push({c:ch,tail:''});
-      else if(/\s/.test(ch)) continue;
-      else if(hu.length) hu[hu.length-1].tail+=ch;
+    // 漢羅合寫: a 漢字 is one unit; a word written in 台羅 inside the 漢字 line is one unit per
+    // syllable ("sù-sī" → sù / sī), each paired with one syllable of the 台羅 line like a 漢字
+    const hu=[], A=[...String(h||'')];
+    for(let i=0;i<A.length;i++){ const ch=A[i];
+      if(CJK.test(ch)){ hu.push({c:ch,tail:''}); continue; }
+      if(/\s/.test(ch)) continue;
+      if(/[\p{L}\p{N}]/u.test(ch)){ let j=i,w='';
+        while(j<A.length&&!CJK.test(A[j])&&/[\p{L}\p{M}\p{N}\-\u2010\u2011]/u.test(A[j])){ w+=A[j]; j++; }
+        i=j-1;
+        w.split(/([-\u2010\u2011]+)/).forEach(x=>{ if(!x) return; if(/^[-\u2010\u2011]+$/.test(x)){ if(hu.length) hu[hu.length-1].tail+=x; } else hu.push({c:x,tail:'',rom:true}); });
+        continue; }
+      if(hu.length) hu[hu.length-1].tail+=ch;
     }
     // syllables, keeping the joiner ("-" or "--") that links each one to the next
     const syl=[];
@@ -2878,7 +2885,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       const INF=1e9, cost=Array.from({length:n+1},()=>new Array(m+1).fill(INF)), from=Array.from({length:n+1},()=>new Array(m+1).fill(null));
       cost[0][0]=0;
       for(let i=0;i<=n;i++) for(let j=0;j<=m;j++){ if(cost[i][j]>=INF||j>=m) continue;
-        if(i<n && cost[i][j]<cost[i+1][j+1]){ cost[i+1][j+1]=cost[i][j]; from[i+1][j+1]=[i,j,1]; }
+        if(i<n){ const c=cost[i][j]+(hu[i].rom&&bare(hu[i].c)!==bare(syl[j].s)?1:0); if(c<cost[i+1][j+1]){ cost[i+1][j+1]=c; from[i+1][j+1]=[i,j,1]; } }
         for(const hp of HAP){ const L=[...hp.h].length; if(i+L>n) continue;
           if(hu.slice(i,i+L).map(x=>x.c).join('')!==hp.h) continue;
           const ok=hp.forms.includes(bare(syl[j].s)); const c=cost[i][j]+(ok?0:5);
@@ -2990,7 +2997,8 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       const nx0=raw[i+1];
       if(nx0&&XMARK.test(nx0)){ out.push([s,'x']); i++; continue; }
       if(CJK.test(s)){ const nx=raw[i+1]; if(nx&&!CJK.test(nx)){ out.push([s,nx]); i++; } else out.push([s,'']); }
-      else if(out.length&&!out[out.length-1][1]) out[out.length-1][1]=s; }
+      else if(out.length&&!out[out.length-1][1]) out[out.length-1][1]=s;
+      else { const nx=raw[i+1]; if(nx&&!CJK.test(nx)&&!XMARK.test(nx)){ out.push([s,nx]); i++; } else out.push([s,'']); } }
     return out;
   }
   $('expOpen').onclick=()=>{ $('expModal').style.display='flex'; $('expVox').value=voxMode; $('expYtNote').style.display=ytp?'block':'none'; $('expBtn').style.display=ytp?'none':''; $('expLive').parentElement.style.display=ytp?'none':''; ['expRes','expVq','expAq'].forEach(id=>$(id).parentElement.style.display=ytp?'none':''); $('expStatus').textContent=''; $('expTitleName').textContent=($('songTitle').value||'')+(lastFile?('　'+lastFile.name):''); };
