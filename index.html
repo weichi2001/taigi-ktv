@@ -2903,22 +2903,27 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     const mix=x=>Math.round(parseInt(x,16)*0.5+255*0.5).toString(16).padStart(2,'0'); return '#'+mix(m[1])+mix(m[2])+mix(m[3]); };
   function readVoc(){ VOC={on:$('vocOn').checked, color:$('vocColor').value||'#ff4d4d',
       words:[...new Set($('vocIn').value.split(/[、,，\s\/／;；]+/).map(w=>w.trim()).filter(Boolean))].sort((a,b)=>b.length-a.length)}; }
+  // a word as a list of comparable pieces: each 漢字 / 假名 alone, each 台羅 syllable lower-cased
+  function vocToks(text){ const out=[]; const A=[...String(text||'').normalize('NFC')];
+    for(let i=0;i<A.length;i++){ const ch=A[i];
+      if(CJK.test(ch)||KANA.test(ch)){ out.push(ch); continue; }
+      if(/[\p{L}\p{N}]/u.test(ch)){ let w=''; while(i<A.length&&/[\p{L}\p{M}\p{N}']/u.test(A[i])&&!CJK.test(A[i])&&!KANA.test(A[i])){ w+=A[i]; i++; } i--; out.push(w.toLowerCase()); } }
+    return out; }
   function markVocab(){
     let hits=0;
     for(const l of lines){
       l.units.forEach(u=>{ u.voc=false; });
       if(!VOC.on||!VOC.words.length) continue;
-      // every CJK character of every unit, remembering which unit it belongs to
-      const chars=[], owner=[];
-      l.units.forEach((u,k)=>{ for(const ch of u.c){ if(CJK.test(ch)||KANA.test(ch)){ chars.push(ch); owner.push(k); } } });
-      const str=chars.join('');
+      // every 漢字 / 假名 and every 台羅 syllable of the line, remembering which unit it belongs to.
+      // Compared as arrays (not strings): 台語正字 like 𪜶 𫝛 𤆬 are two UTF-16 units long, and
+      // string positions would drift off the units and break the whole list.
+      const toks=[], owner=[];
+      l.units.forEach((u,k)=>{ vocToks(u.c).forEach(t=>{ toks.push(t); owner.push(k); }); });
       for(const w of VOC.words){
-        if(!w) continue;
-        if([...w].some(ch=>CJK.test(ch)||KANA.test(ch))){
-          const key=[...w].filter(ch=>CJK.test(ch)||KANA.test(ch)).join(''); if(!key) continue;
-          let i=str.indexOf(key); while(i>=0){ for(let q=i;q<i+key.length;q++) l.units[owner[q]].voc=true; hits++; i=str.indexOf(key,i+1); }
-        } else { // a western word: whole-unit match
-          const lw=w.toLowerCase(); l.units.forEach(u=>{ if(u.c.replace(/[^\p{L}\p{N}']/gu,'').toLowerCase()===lw){ u.voc=true; hits++; } });
+        const key=vocToks(w); if(!key.length) continue;
+        for(let i=0;i+key.length<=toks.length;i++){
+          let ok=true; for(let q=0;q<key.length;q++){ if(toks[i+q]!==key[q]){ ok=false; break; } }
+          if(ok){ for(let q=0;q<key.length;q++){ const u=l.units[owner[i+q]]; if(u) u.voc=true; } hits++; i+=key.length-1; }
         }
       }
     }
