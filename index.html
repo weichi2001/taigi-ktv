@@ -165,7 +165,7 @@
   #stuHomeM .svgi{width:20px;height:20px}
   body.stu #fab .svgi{width:26px;height:26px;vertical-align:middle} body.stu #stageWrap #fab .svgi{display:none}
   #stuQp .qt button .svgi,#stuQlist .qx .svgi,#mini .mx-close .svgi{width:16px;height:16px;vertical-align:middle}
-  /* ===== 模擬鎖定畫面：手機播放時用，音樂照常播，只是畫面變成鎖屏樣子 ===== */
+  /* ===== 模擬鎖定畫面：按下鎖頭先全黑（像螢幕關了），點一下才亮起解鎖介面；音樂照常播 ===== */
   #lockBtn,#lockScr{display:none}
   @media(max-width:940px){
     body.stu.played:not(.list) #lockBtn{display:grid;place-items:center;position:fixed;top:8px;right:68px;z-index:40;width:44px;height:44px;padding:0;border-radius:50%;color:#fff;cursor:pointer;
@@ -174,33 +174,36 @@
     body.stu:has(#stageWrap.pseudoFs) #lockBtn,body.stu:has(#stageWrap:fullscreen) #lockBtn{display:none!important}
   }
   #lockBtn svg{width:22px;height:22px;display:block}
-  #lockScr{position:fixed;inset:0;z-index:200;flex-direction:column;align-items:center;justify-content:space-between;gap:18px;
-    padding:calc(env(safe-area-inset-top,0px) + 34px) 22px calc(env(safe-area-inset-bottom,0px) + 34px);background:#000;color:#fff;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;
-    opacity:0;transform:scale(1.03);transition:opacity .38s ease,transform .38s cubic-bezier(.22,1,.36,1)}
-  #lockScr.show{display:flex} #lockScr.on{opacity:1;transform:none}
-  #lockScr .lk-bg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(46px) saturate(1.5) brightness(.55);opacity:.55;transform:scale(1.15);transition:background-image .6s}
+  #lockScr{position:fixed;inset:0;z-index:200;background:#000;color:#fff;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;opacity:0;transition:opacity .45s ease}
+  #lockScr.show{display:block} #lockScr.on{opacity:1}
+  #lockScr .lk-ui{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:18px;
+    padding:calc(env(safe-area-inset-top,0px) + 34px) 22px calc(env(safe-area-inset-bottom,0px) + 34px);opacity:0;transform:scale(1.02);pointer-events:none;transition:opacity .55s ease,transform .6s cubic-bezier(.22,1,.36,1)}
+  #lockScr.awake .lk-ui{opacity:1;transform:none;pointer-events:auto}
+  #lockScr .lk-bg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(40px) saturate(1.6) brightness(.7);opacity:.75;transform:scale(1.15)}
   #lockScr .lk-top{position:relative;display:flex;flex-direction:column;align-items:center;gap:16px;width:100%}
   #lockScr .lk-cv{width:min(70vw,40vh);aspect-ratio:1;border-radius:22px;background-size:cover;background-position:center;display:grid;place-items:center;font-size:min(22vw,12vh);font-weight:700;color:#fff;
-    box-shadow:0 24px 60px -12px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.12)}
-  #lockScr .lk-ti{text-align:center;max-width:86vw} #lockScr .lk-ti b{display:block;font-size:19px;line-height:1.4} #lockScr .lk-ti small{display:block;margin-top:3px;font-size:14px;color:rgba(255,255,255,.62)}
-  #lockScr .lk-ly{position:relative;width:min(88vw,420px);min-height:118px;display:grid;place-items:center;padding:20px 22px;border-radius:26px;text-align:center;
-    background:linear-gradient(150deg,rgba(255,255,255,.2),rgba(255,255,255,.05) 55%,rgba(255,255,255,.12));border:.5px solid rgba(255,255,255,.3);
-    -webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7);box-shadow:inset 0 1px .5px rgba(255,255,255,.55),inset 0 -8px 16px rgba(255,255,255,.04),0 16px 40px -14px rgba(0,0,0,.6)}
-  #lockScr .lk-ln{transition:opacity .35s ease,transform .45s cubic-bezier(.22,1,.36,1)} #lockScr .lk-ln.out{opacity:0;transform:translateY(8px)}
-  #lockScr .lk-ln b{display:block;font-size:25px;line-height:1.5;letter-spacing:.06em;font-weight:700} #lockScr .lk-ln small{display:block;margin-top:6px;font-size:14px;line-height:1.55;color:rgba(255,255,255,.7);letter-spacing:.02em}
-  #lockScr .lk-ln.dots b{font-size:26px;color:rgba(255,255,255,.55);letter-spacing:.3em}
-  #lockScr .lk-sl{position:relative;width:min(84vw,340px);height:64px;border-radius:99px;flex:none;
-    background:linear-gradient(150deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 55%,rgba(255,255,255,.1));border:.5px solid rgba(255,255,255,.28);
-    -webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);box-shadow:inset 0 1px .5px rgba(255,255,255,.45),0 12px 30px -10px rgba(0,0,0,.6)}
-  #lockScr .lk-tx{position:absolute;inset:0;display:grid;place-items:center;padding-left:46px;font-size:17px;letter-spacing:.18em;color:rgba(255,255,255,.78);pointer-events:none;
-    background:linear-gradient(100deg,rgba(255,255,255,.35) 30%,#fff 50%,rgba(255,255,255,.35) 70%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:lkShine 2.6s linear infinite}
+    box-shadow:0 24px 60px -12px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.14)}
+  #lockScr .lk-ti{text-align:center;max-width:86vw} #lockScr .lk-ti b{display:block;font-size:19px;line-height:1.4} #lockScr .lk-ti small{display:block;margin-top:3px;font-size:14px;color:rgba(255,255,255,.66)}
+  #lockScr .lk-ly{position:relative;width:min(88vw,420px);height:112px;flex:none;display:grid;place-items:center;text-align:center}
+  #lockScr .lk-ln{width:100%;transition:opacity .45s ease,transform .6s cubic-bezier(.22,1,.36,1);text-shadow:0 2px 18px rgba(0,0,0,.65)} #lockScr .lk-ln.out{opacity:0;transform:translateY(6px) scale(.985)}
+  #lockScr .lk-ln b{display:block;font-size:25px;line-height:1.5;letter-spacing:.06em;font-weight:700} #lockScr .lk-ln small{display:block;margin-top:6px;font-size:14px;line-height:1.55;color:rgba(255,255,255,.78);letter-spacing:.02em}
+  #lockScr .lk-ln.dots b{font-size:26px;color:rgba(255,255,255,.6);letter-spacing:.3em}
+  #lockScr .lk-sl{position:relative;width:min(84vw,340px);height:66px;border-radius:99px;flex:none;overflow:hidden;
+    background:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.04) 42%,rgba(255,255,255,.02) 60%,rgba(255,255,255,.14));border:1px solid rgba(255,255,255,.22);
+    -webkit-backdrop-filter:blur(24px) saturate(2) brightness(1.18);backdrop-filter:blur(24px) saturate(2) brightness(1.18);
+    box-shadow:inset 0 1.5px 1px rgba(255,255,255,.65),inset 0 -2px 6px rgba(255,255,255,.12),inset 0 0 22px rgba(255,255,255,.06),0 14px 34px -12px rgba(0,0,0,.7)}
+  #lockScr .lk-sl::before{content:'';position:absolute;left:0;right:0;top:0;height:46%;border-radius:99px 99px 60% 60%/99px 99px 24px 24px;background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,0));pointer-events:none}
+  #lockScr .lk-fl{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;background:linear-gradient(90deg,rgba(255,255,255,.04),rgba(255,255,255,.24));pointer-events:none}
+  #lockScr .lk-tx{position:absolute;inset:0;display:grid;place-items:center;padding-left:48px;font-size:17px;letter-spacing:.2em;pointer-events:none;
+    background:linear-gradient(100deg,rgba(255,255,255,.4) 30%,#fff 50%,rgba(255,255,255,.4) 70%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:lkShine 2.6s linear infinite}
   @keyframes lkShine{from{background-position:120% 0}to{background-position:-120% 0}}
-  #lockScr .lk-kn{position:absolute;left:4px;top:4px;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;cursor:grab;touch-action:none;
-    background:linear-gradient(145deg,rgba(255,255,255,.62),rgba(255,255,255,.22) 60%,rgba(255,255,255,.4));border:.5px solid rgba(255,255,255,.7);
-    -webkit-backdrop-filter:blur(8px) saturate(1.8);backdrop-filter:blur(8px) saturate(1.8);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.95),inset 0 -6px 10px rgba(255,255,255,.12),0 8px 20px rgba(0,0,0,.4)}
-  #lockScr .lk-kn svg{width:24px;height:24px;color:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))} #lockScr .lk-kn.back{transition:transform .38s cubic-bezier(.22,1.2,.36,1)}
-  @media(max-height:640px){#lockScr .lk-cv{width:min(52vw,32vh)}#lockScr .lk-ly{min-height:96px;padding:14px 18px}#lockScr .lk-ln b{font-size:22px}}
-  @media(prefers-reduced-motion:reduce){#lockScr,#lockScr .lk-ln{transition:none}#lockScr .lk-tx{animation:none}}
+  #lockScr .lk-kn{position:absolute;left:5px;top:5px;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;cursor:grab;touch-action:none;
+    background:radial-gradient(120% 120% at 28% 20%,rgba(255,255,255,.55),rgba(255,255,255,.12) 55%,rgba(255,255,255,.26));border:1px solid rgba(255,255,255,.55);
+    -webkit-backdrop-filter:blur(6px) saturate(2.2) brightness(1.25);backdrop-filter:blur(6px) saturate(2.2) brightness(1.25);
+    box-shadow:inset 0 2px 1px rgba(255,255,255,.95),inset 0 -7px 12px rgba(255,255,255,.14),inset 0 0 14px rgba(255,255,255,.15),0 8px 22px rgba(0,0,0,.45)}
+  #lockScr .lk-kn svg{width:24px;height:24px;color:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))} #lockScr .lk-kn.back,#lockScr .lk-fl.back{transition:transform .4s cubic-bezier(.22,1.2,.36,1),width .4s cubic-bezier(.22,1.2,.36,1)}
+  @media(max-height:640px){#lockScr .lk-cv{width:min(52vw,32vh)}#lockScr .lk-ly{height:92px}#lockScr .lk-ln b{font-size:22px}}
+  @media(prefers-reduced-motion:reduce){#lockScr,#lockScr .lk-ui,#lockScr .lk-ln{transition:none}#lockScr .lk-tx{animation:none}}
 
   #volIcon{display:inline-flex;align-items:center} #volIcon .svgi{width:20px;height:20px}
   @media (max-width:700px){ .stagebar{gap:6px;padding:8px 10px} .stagebar .tx{display:none} .stagebar button{padding:7px 10px} #seek{min-width:90px} #timeLbl{font-size:12px} }
@@ -5393,37 +5396,49 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     const ld=document.createElement('div'); ld.id='stuLoad';
     document.body.prepend(top); document.body.prepend(side); document.body.append(qp,ld);
 
-    // ---- 模擬鎖定畫面（手機）：上方專輯方圖、下方一句一句換的字幕、底部滑動解鎖 ----
+    // ---- 模擬鎖定畫面（手機）：按鈕 → 全黑；點一下 → 專輯方圖、一句一句淡入淡出的字幕、滑動解鎖 ----
     { const lb=document.createElement('button'); lb.id='lockBtn'; lb.type='button'; lb.title='鎖定畫面（音樂繼續播）'; lb.setAttribute('aria-label','鎖定畫面');
       lb.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.6"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/></svg>';
       const sc=document.createElement('div'); sc.id='lockScr'; sc.setAttribute('role','dialog'); sc.setAttribute('aria-label','鎖定畫面');
-      sc.innerHTML='<div class="lk-bg"></div><div class="lk-top"><div class="lk-cv"></div><div class="lk-ti"><b></b><small></small></div></div><div class="lk-ly"><div class="lk-ln dots"><b>♪</b></div></div><div class="lk-sl"><div class="lk-tx">滑動解鎖</div><div class="lk-kn" role="slider" aria-label="滑動解鎖"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></div></div>';
+      sc.innerHTML='<div class="lk-ui"><div class="lk-bg"></div><div class="lk-top"><div class="lk-cv"></div><div class="lk-ti"><b></b><small></small></div></div><div class="lk-ly"><div class="lk-ln dots"><b>♪</b></div></div><div class="lk-sl"><div class="lk-fl"></div><div class="lk-tx">滑動解鎖</div><div class="lk-kn" role="slider" aria-label="滑動解鎖"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></div></div></div>';
       document.body.append(lb,sc);
-      const q=s=>sc.querySelector(s), cvE=q('.lk-cv'), bgE=q('.lk-bg'), tiB=q('.lk-ti b'), tiS=q('.lk-ti small'), ly=q('.lk-ly'), sl=q('.lk-sl'), kn=q('.lk-kn'), tx=q('.lk-tx');
-      let timer=0, shownI=-2, shownL=-2, fadeT=0;
+      const q=s=>sc.querySelector(s), cvE=q('.lk-cv'), bgE=q('.lk-bg'), tiB=q('.lk-ti b'), tiS=q('.lk-ti small'), ly=q('.lk-ly'), ln=q('.lk-ln'), sl=q('.lk-sl'), kn=q('.lk-kn'), tx=q('.lk-tx'), fl=q('.lk-fl');
+      let timer=0, shownI=-2, shownL=-2, sleepT=0, lnT=0;
+      // 封面：YouTube 縮圖先試 1280×720 原圖（沒有的影片會回 120×90 的占位圖，要擋掉），不行再退回 320×180
+      const covCache={};
+      const hiCover=(x,cb)=>{ const u=coverUrl(x); if(!u) return cb(''); const m=/i\.ytimg\.com\/vi\/([A-Za-z0-9_-]{11})\//.exec(u); if(!m) return cb(u);
+        const k=m[1]; if(covCache[k]) return cb(covCache[k]);
+        const im=new Image(); im.onload=()=>{ const best=im.naturalWidth>400?im.src:u; covCache[k]=best; cb(best); }; im.onerror=()=>{ covCache[k]=u; cb(u); }; im.src='https://i.ytimg.com/vi/'+k+'/maxresdefault.jpg'; };
       const curLineAt=t=>{ let k=-1; for(let i=0;i<lines.length;i++){ const a=lines[i].a; if(a&&a[0]!=null&&a[0]<=t+0.05) k=i; } if(k<0) return -1; const e=lEnd(k); return (e!=null&&t>e+1.4)?-1:k; };
+      // 一次只顯示一句：舊的淡出、換字、新的淡入，不會疊在一起
       const setLine=k=>{
-        if(k===shownL) return; shownL=k;
-        const old=ly.querySelector('.lk-ln'); if(old){ old.classList.add('out'); setTimeout(()=>old.remove(),360); }
-        const n=document.createElement('div'); n.className='lk-ln'+(k<0?' dots':'');
-        if(k<0) n.innerHTML='<b>♪</b>'; else { const l=lines[k]; n.innerHTML='<b>'+esc(String(l.h||''))+'</b>'+((l.r&&!l.nor)?'<small>'+esc(String(l.r))+'</small>':''); }
-        n.classList.add('out'); ly.append(n); requestAnimationFrame(()=>requestAnimationFrame(()=>n.classList.remove('out')));
+        if(k===shownL) return; shownL=k; clearTimeout(lnT);
+        ln.classList.add('out');
+        lnT=setTimeout(()=>{
+          if(k<0){ ln.className='lk-ln dots out'; ln.innerHTML='<b>♪</b>'; }
+          else { const l=lines[k]; ln.className='lk-ln out'; ln.innerHTML='<b>'+esc(String(l.h||''))+'</b>'+((l.r&&!l.nor)?'<small>'+esc(String(l.r))+'</small>':''); }
+          requestAnimationFrame(()=>requestAnimationFrame(()=>ln.classList.remove('out')));
+        },ln.innerHTML&&shownL!==-2&&sc.classList.contains('awake')?420:0);
       };
       const drawHead=()=>{
         if(shownI===curI) return; shownI=curI; const x=psongs[curI]; if(!x) return;
-        const u=coverUrl(x);
-        if(u){ cvE.style.cssText='background-image:url("'+u+'")'; cvE.textContent=''; bgE.style.backgroundImage='url("'+u+'")'; }
-        else { cvE.style.cssText=cvStyle(x); cvE.textContent=[...sTitle(x)][0]||'♪'; bgE.style.backgroundImage='none'; }
-        tiB.textContent=sTitle(x); tiS.textContent=sArtist(x); shownL=-2;
+        const my=curI; tiB.textContent=sTitle(x); tiS.textContent=sArtist(x); shownL=-2;
+        if(!coverUrl(x)){ cvE.style.cssText=cvStyle(x); cvE.textContent=[...sTitle(x)][0]||'♪'; bgE.style.backgroundImage='none'; return; }
+        cvE.textContent=''; hiCover(x,u=>{ if(my!==curI) return; cvE.style.cssText='background-image:url("'+u+'")'; bgE.style.backgroundImage='url("'+u+'")'; });
       };
-      const tick=()=>{ drawHead(); setLine(curLineAt(audio.currentTime||0)); };
-      const open=()=>{ if(curI<0) return; shownI=-2; shownL=-2; ly.querySelectorAll('.lk-ln').forEach(e=>e.remove()); kn.className='lk-kn'; kn.style.transform=''; tx.style.opacity=1; sc.classList.add('show'); void sc.offsetWidth; sc.classList.add('on'); tick(); clearInterval(timer); timer=setInterval(tick,160); };
-      const close=()=>{ clearInterval(timer); sc.classList.remove('on'); setTimeout(()=>{ if(!sc.classList.contains('on')) sc.classList.remove('show'); },400); };
+      const tick=()=>{ if(!sc.classList.contains('awake')) return; drawHead(); setLine(curLineAt(audio.currentTime||0)); };
+      const sleepSoon=()=>{ clearTimeout(sleepT); sleepT=setTimeout(sleep,12000); };
+      const sleep=()=>{ clearTimeout(sleepT); sc.classList.remove('awake'); };
+      const wake=()=>{ if(sc.classList.contains('awake')) return; resetKnob(); shownL=-2; ln.className='lk-ln out'; ln.innerHTML=''; sc.classList.add('awake'); drawHead(); tick(); sleepSoon(); };
+      const open=()=>{ if(curI<0) return; shownI=-2; shownL=-2; resetKnob(); sc.classList.remove('awake'); sc.classList.add('show'); void sc.offsetWidth; sc.classList.add('on'); clearInterval(timer); timer=setInterval(tick,160); };
+      const close=()=>{ clearInterval(timer); clearTimeout(sleepT); sc.classList.remove('on','awake'); setTimeout(()=>{ if(!sc.classList.contains('on')) sc.classList.remove('show'); },480); };
       lb.addEventListener('click',open);
-      let dx=0, drag=null; const maxX=()=>sl.clientWidth-kn.offsetWidth-8;
-      kn.addEventListener('pointerdown',e=>{ drag={x:e.clientX}; dx=0; kn.classList.remove('back'); try{ kn.setPointerCapture(e.pointerId); }catch(err){} });
-      kn.addEventListener('pointermove',e=>{ if(!drag) return; dx=Math.max(0,Math.min(maxX(),e.clientX-drag.x)); kn.style.transform='translateX('+dx+'px)'; tx.style.opacity=Math.max(0,1-dx/maxX()*1.5); });
-      const end=()=>{ if(!drag) return; drag=null; if(dx>maxX()*0.8){ kn.style.transform='translateX('+maxX()+'px)'; close(); } else { kn.classList.add('back'); kn.style.transform=''; tx.style.opacity=1; } };
+      sc.addEventListener('pointerdown',e=>{ if(!sc.classList.contains('awake')){ wake(); e.preventDefault(); } else sleepSoon(); });
+      let dx=0, drag=null; const maxX=()=>sl.clientWidth-kn.offsetWidth-10;
+      const resetKnob=()=>{ kn.classList.remove('back'); fl.classList.remove('back'); kn.style.transform=''; fl.style.width='0'; tx.style.opacity=1; };
+      kn.addEventListener('pointerdown',e=>{ drag={x:e.clientX}; dx=0; kn.classList.remove('back'); fl.classList.remove('back'); try{ kn.setPointerCapture(e.pointerId); }catch(err){} });
+      kn.addEventListener('pointermove',e=>{ if(!drag) return; dx=Math.max(0,Math.min(maxX(),e.clientX-drag.x)); kn.style.transform='translateX('+dx+'px)'; fl.style.width=(dx+kn.offsetWidth+10)+'px'; tx.style.opacity=Math.max(0,1-dx/maxX()*1.5); sleepSoon(); });
+      const end=()=>{ if(!drag) return; drag=null; if(dx>maxX()*0.8){ kn.style.transform='translateX('+maxX()+'px)'; fl.style.width='100%'; close(); } else { kn.classList.add('back'); fl.classList.add('back'); kn.style.transform=''; fl.style.width='0'; tx.style.opacity=1; } };
       kn.addEventListener('pointerup',end); kn.addEventListener('pointercancel',end);
     }
     const bar=document.querySelector('.stagebar');
