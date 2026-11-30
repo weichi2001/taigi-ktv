@@ -189,7 +189,7 @@
   #lockScr .lk-ly{position:relative;width:min(88vw,420px);height:112px;flex:none;display:grid;place-items:center;text-align:center}
   #lockScr .lk-ln{width:100%;transition:opacity .45s ease,transform .6s cubic-bezier(.22,1,.36,1)} #lockScr .lk-ln.out{opacity:0;transform:translateY(6px) scale(.985)}
   #lockScr .lk-ln b{display:block;font-size:25px;line-height:1.5;letter-spacing:.06em;font-weight:700;color:rgba(255,255,255,.7)} #lockScr .lk-ln small{display:block;margin-top:6px;font-size:14px;line-height:1.55;color:rgba(255,255,255,.46);letter-spacing:.02em}
-  #lockScr .lk-g{display:inline-block;width:1.8em;height:1em;vertical-align:middle} #lockScr .lk-ln.dots b{font-size:26px;color:rgba(255,255,255,.6);letter-spacing:.3em}
+  #lockScr .lk-ln.dots b{font-size:26px;color:rgba(255,255,255,.6);letter-spacing:.3em}
   #lockScr .lk-sl{position:relative;width:min(84vw,340px);height:66px;border-radius:99px;flex:none;overflow:hidden;
     background:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.04) 42%,rgba(255,255,255,.02) 60%,rgba(255,255,255,.14));border:1px solid rgba(255,255,255,.22);
     -webkit-backdrop-filter:blur(24px) saturate(2) brightness(1.18);backdrop-filter:blur(24px) saturate(2) brightness(1.18);
@@ -5411,14 +5411,14 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       const hiCover=(x,cb)=>{ const u=coverUrl(x); if(!u) return cb(''); const m=/i\.ytimg\.com\/vi\/([A-Za-z0-9_-]{11})\//.exec(u); if(!m) return cb(u);
         const k=m[1]; if(covCache[k]) return cb(covCache[k]);
         const im=new Image(); im.onload=()=>{ const best=im.naturalWidth>400?im.src:u; covCache[k]=best; cb(best); }; im.onerror=()=>{ covCache[k]=u; cb(u); }; im.src='https://i.ytimg.com/vi/'+k+'/maxresdefault.jpg'; };
-      const curLineAt=t=>{ let k=-1; for(let i=0;i<lines.length;i++){ const a=lines[i].a; if(a&&a[0]!=null&&a[0]<=t+0.05) k=i; } if(k<0) return -1; const e=lEnd(k); return (e!=null&&t>e+1.4)?-1:k; };
+      const curLineAt=t=>{ let k=-1; for(let i=0;i<lines.length;i++){ const a=lines[i].a; if(a&&a[0]!=null&&a[0]<=t+0.05) k=i; } if(k<0) return -1; const e=lEnd(k); if(e==null||t<=e+1.4) return k; let nx=null; for(let j=k+1;j<lines.length;j++){ const a=lines[j].a; if(a&&a[0]!=null){ nx=a[0]; break; } } return (nx!=null&&nx-e<6)?k:-1; };
       // 一次只顯示一句：舊的淡出、換字、新的淡入，不會疊在一起
       const setLine=k=>{
         if(k===shownL) return; shownL=k; clearTimeout(lnT);
         ln.classList.add('out');
         lnT=setTimeout(()=>{
           if(k<0){ ln.className='lk-ln dots out'; ln.innerHTML='<b>♪</b>'; }
-          else { const l=lines[k]; const rm=(l.nor||!l.r)?'':String(l.r).split(/\s+/).filter(Boolean).map(t=>XMARK.test(t)?'<i class="lk-g"></i>':esc(t)).join(' '); ln.className='lk-ln out'; ln.innerHTML='<b>'+esc(String(l.h||''))+'</b>'+(rm?'<small>'+rm+'</small>':''); }
+          else { const l=lines[k]; let ui=0; const rm=(l.nor||!l.r)?'':String(l.r).split(/\s+/).filter(Boolean).map(t=>t.split(/(-+)/).map(p=>{ if(/^-+$/.test(p)) return p; const u=l.units&&l.units[ui++]; return XMARK.test(p)?esc((u&&u.c?String(u.c):'').trim()):esc(p); }).join('')).join(' '); ln.className='lk-ln out'; ln.innerHTML='<b>'+esc(String(l.h||''))+'</b>'+(rm?'<small>'+rm+'</small>':''); }
           requestAnimationFrame(()=>requestAnimationFrame(()=>ln.classList.remove('out')));
         },ln.innerHTML&&shownL!==-2&&sc.classList.contains('awake')?420:0);
       };
