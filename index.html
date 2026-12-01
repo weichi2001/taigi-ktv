@@ -603,11 +603,35 @@
   #stuSide .it .cv.fav{background:linear-gradient(135deg,#7c3aed,#ff5d8f);border-radius:6px}
   body.stu .song .tg{display:flex;align-items:center;justify-content:flex-end;gap:6px;font-size:12px;color:#a7a7a7}
   body.stu .song .tg em{font-style:normal;margin-right:4px;white-space:nowrap}
-  body.stu .song .qa,body.stu .song .hr{border:0;background:transparent;color:#a7a7a7;width:30px;height:30px;border-radius:50%;cursor:pointer;display:grid;place-items:center;padding:0;font:inherit;font-size:18px;opacity:0;transition:opacity .15s,color .15s,transform .15s}
-  body.stu .song:hover .qa,body.stu .song:hover .hr,body.stu .song .hr.on{opacity:1}
+  /* 播放清單 */
+  #plist .hm .pcd .cv .svgi{width:42%;height:42%;color:#fff}
+  #plist .hm .pcd .cv.pcv{display:grid!important;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;overflow:hidden;gap:0;background:#222}
+  #plist .hm .pcd .cv.pcv i{display:block;background-size:cover!important;background-position:center}
+  #stuSide .it .cv.pcv{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;overflow:hidden;border-radius:6px;background:#222} #stuSide .it .cv.pcv i{display:block}
+  #stuSide .it .cv:not(.all):not(.pcv):has(.svgi){border-radius:6px} #stuSide .it .cv .svgi{width:50%;height:50%;color:#fff}
+  #stuSide .it .cv.pn{background:#2a2a2a}
+  #plist .hm .pcd.pnew .cv{background:none!important;border:2px dashed #4a4a4a;box-shadow:none;color:#a7a7a7} #plist .hm .pcd.pnew .cv .svgi{color:#a7a7a7}
+  #plist .acts .pbtn{border:1px solid #555;background:none;color:#fff;border-radius:99px;padding:8px 16px;font:inherit;font-size:14px;cursor:pointer} #plist .acts .pbtn:hover{border-color:#fff}
+  #stuNow #stuPl{margin-left:2px;flex:none;border:0;background:transparent;color:#a7a7a7;cursor:pointer;padding:4px;display:grid;place-items:center} #stuNow #stuPl .svgi{width:20px;height:20px} #stuNow #stuPl:hover{color:#fff} #stuNow #stuPl.on{color:var(--accent)}
+  #plSheet{position:fixed;inset:0;z-index:160;background:rgba(0,0,0,.55);display:grid;place-items:center;opacity:0;transition:opacity .2s;padding:16px}
+  #plSheet.on{opacity:1}
+  #plSheet .pl-card{width:min(380px,100%);max-height:min(560px,86vh);overflow:auto;background:#242424;color:#fff;border-radius:16px;padding:18px 18px 16px;box-shadow:0 20px 60px rgba(0,0,0,.6);transform:translateY(8px);transition:transform .25s cubic-bezier(.22,1,.36,1)}
+  #plSheet.on .pl-card{transform:none}
+  #plSheet .pl-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px} #plSheet .pl-h b{font-size:18px}
+  #plSheet .pl-x{border:0;background:none;color:#a7a7a7;cursor:pointer;width:32px;height:32px;display:grid;place-items:center;border-radius:50%} #plSheet .pl-x:hover{color:#fff} #plSheet .pl-x .svgi{width:18px;height:18px}
+  #plSheet .pl-s{color:#a7a7a7;font-size:13px;margin-bottom:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #plSheet .pl-l{display:flex;flex-direction:column;gap:2px;margin-bottom:12px}
+  #plSheet .pl-r{display:flex;align-items:center;gap:12px;border:0;background:none;color:#fff;font:inherit;padding:10px 8px;border-radius:10px;cursor:pointer;text-align:left} #plSheet .pl-r:hover{background:#2e2e2e}
+  #plSheet .pl-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} #plSheet .pl-r small{color:#a7a7a7}
+  #plSheet .pl-ck{width:20px;height:20px;border-radius:50%;border:2px solid #777;flex:none;display:grid;place-items:center;box-sizing:border-box}
+  #plSheet .pl-r.on .pl-ck{background:var(--accent);border-color:var(--accent)} #plSheet .pl-r.on .pl-ck::after{content:'';width:5px;height:9px;border:solid #000;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+  #plSheet .pl-f{display:flex;gap:8px;margin-top:8px} #plSheet .pl-f input{flex:1;min-width:0;background:#333;border:1px solid transparent;border-radius:99px;color:#fff;font:inherit;font-size:16px;padding:10px 16px} #plSheet .pl-f input:focus{outline:0;border-color:#fff}
+  #plSheet .pl-f button{border:0;border-radius:99px;background:var(--accent);color:#000;font:inherit;font-weight:700;padding:0 18px;cursor:pointer}
+  body.stu .song .qa,body.stu .song .hr,body.stu .song .pl{border:0;background:transparent;color:#a7a7a7;width:30px;height:30px;border-radius:50%;cursor:pointer;display:grid;place-items:center;padding:0;font:inherit;font-size:18px;opacity:0;transition:opacity .15s,color .15s,transform .15s}
+  body.stu .song:hover .qa,body.stu .song:hover .hr,body.stu .song:hover .pl,body.stu .song .hr.on,body.stu .song .pl.on{opacity:1}
   body.stu .song .hr svg path{fill:none} body.stu .song .hr.on svg path{fill:var(--accent)} body.stu .song .hr.on{color:var(--accent)}
-  body.stu .song .qa:hover,body.stu .song .hr:hover{color:#fff;transform:scale(1.12)} body.stu .song .hr.on:hover{color:var(--accent)}
-  @media(hover:none){body.stu .song .qa,body.stu .song .hr{opacity:1}}
+  body.stu .song .qa:hover,body.stu .song .hr:hover,body.stu .song .pl:hover{color:#fff;transform:scale(1.12)} body.stu .song .pl .svgi{width:19px;height:19px} body.stu .song .pl.on{color:var(--accent)} body.stu .song .hr.on:hover{color:var(--accent)}
+  @media(hover:none){body.stu .song .qa,body.stu .song .hr,body.stu .song .pl{opacity:1}}
   body.stu .song{grid-template-columns:40px 1fr 160px} #plist .cols{grid-template-columns:40px 1fr 160px}
   #plist .acts .sh.on{background:var(--accent);border-color:var(--accent);color:#000}
   #stuNow #stuHeart{margin-left:6px;flex:none;border:0;background:transparent;color:#a7a7a7;cursor:pointer;padding:4px;display:grid;place-items:center}
@@ -3636,7 +3660,9 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     note:_s('<path d="M9 17.5V5l11-2v12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="2.7" fill="currentColor"/><circle cx="17.5" cy="15.5" r="2.7" fill="currentColor"/>'),
     heart:_s('<path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.6 3 5.5 6.2 5.5c1.9 0 3.4 1 4.3 2.4h3C14.4 6.5 15.9 5.5 17.8 5.5c3.2 0 5 3.1 3.7 6.3C19.5 16.4 12 21 12 21z" fill="currentColor"/>'),
     home:_st('<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/>'),
-    close:_st('<path d="M6 6l12 12M18 6L6 18"/>')
+    close:_st('<path d="M6 6l12 12M18 6L6 18"/>'),
+    plus:_st('<path d="M12 5v14M5 12h14"/>'),
+    plist:_st('<path d="M4 6.5h11M4 12h8M4 17.5h6"/><path d="M18 12.5v7M14.5 16h7"/>')
   };
 
   // ---------- transport (normal playback always 1×)
@@ -5278,7 +5304,41 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   const coverUrl=x=>/^https?:\/\//.test(x.o.cover||'')?x.o.cover:(x.o.yt&&/^[A-Za-z0-9_-]{11}$/.test(x.o.yt)?'https://i.ytimg.com/vi/'+x.o.yt+'/mqdefault.jpg':'');
   const cvStyle=x=>{ const u=coverUrl(x); return u?`background:url('${esc(u)}') center/cover no-repeat,${coverBg(sTitle(x))}`:`background:${coverBg(sTitle(x))}`; };
   const saveFav=()=>{ try{ localStorage.setItem('taigi-ktv-fav',JSON.stringify([...favs])); }catch(e){} };
-  const stuVisible=()=>{ const q=fold($('pq').value); const out=[]; psongs.forEach((x,i)=>{ if(stuGrp===FAV_K){ if(!favs.has(sKey(x))) return; } else if(stuGrp!==null&&stuGrp!==HOME_K&&x.group!==stuGrp) return; if(!songMatch(x,q,'all')) return; out.push(i); }); return out; };
+  const stuVisible=()=>{ const q=fold($('pq').value); const out=[]; const pl=plOf(stuGrp); if(pl){ plIdx(pl).forEach(i=>{ if(songMatch(psongs[i],q,'all')) out.push(i); }); return out; } psongs.forEach((x,i)=>{ if(stuGrp===FAV_K){ if(!favs.has(sKey(x))) return; } else if(stuGrp!==null&&stuGrp!==HOME_K&&x.group!==stuGrp) return; if(!songMatch(x,q,'all')) return; out.push(i); }); return out; };
+
+  // ---------- 播放清單：自己建立、把喜歡的歌加進去（存在這台裝置的瀏覽器裡），首頁和側邊欄都會顯示
+  const PLK='pl:';
+  let pls=[]; try{ pls=JSON.parse(localStorage.getItem('taigi-ktv-pl')||'[]'); if(!Array.isArray(pls)) pls=[]; }catch(e){ pls=[]; }
+  const savePl=()=>{ try{ localStorage.setItem('taigi-ktv-pl',JSON.stringify(pls)); }catch(e){} };
+  const plOf=g=>(typeof g==='string'&&g.startsWith(PLK))?pls.find(p=>p.id===g.slice(PLK.length)):null;
+  const plIdx=p=>{ const m={}; psongs.forEach((x,i)=>{ m[sKey(x)]=i; }); return p.keys.map(k=>m[k]).filter(i=>i!=null); };
+  const plHas=k=>pls.some(p=>p.keys.includes(k));
+  const plCover=(p,cls)=>{ const ix=plIdx(p).slice(0,4), c=cls?' '+cls:''; if(ix.length>=4) return `<span class="cv pcv${c}">${ix.map(i=>`<i style="${cvStyle(psongs[i])}"></i>`).join('')}</span>`; if(ix.length) return `<span class="cv${c}" style="${cvStyle(psongs[ix[0]])}"></span>`; return `<span class="cv${c}" style="background:${coverBg(p.name)}">${IC.plist}</span>`; };
+  const plToast=m=>{ const t=document.getElementById('miniToast'); if(!t) return; t.textContent=m; t.classList.add('on'); clearTimeout(window.__tt2); window.__tt2=setTimeout(()=>t.classList.remove('on'),1800); };
+  function plSheet(mode,arg){
+    const old=document.getElementById('plSheet'); if(old) old.remove();
+    const sh=document.createElement('div'); sh.id='plSheet';
+    const x=mode==='add'?psongs[arg]:null, k=x?sKey(x):null, rp=mode==='rename'?pls.find(p=>p.id===arg):null; let changed=false;
+    const close=()=>{ sh.classList.remove('on'); setTimeout(()=>sh.remove(),200); if(changed){ renderStu(); if(curI>=0) stuMark(); } };
+    const list=x&&pls.length?`<div class="pl-l">`+pls.map(p=>`<button type="button" class="pl-r${p.keys.includes(k)?' on':''}" data-t="${p.id}"><span class="pl-ck"></span><span class="pl-n">${esc(p.name)}</span><small>${p.keys.length} 首</small></button>`).join('')+`</div>`:'';
+    sh.innerHTML=`<div class="pl-card" role="dialog" aria-modal="true"><div class="pl-h"><b>${mode==='add'?'加入播放清單':rp?'重新命名':'新增播放清單'}</b><button type="button" class="pl-x" data-c aria-label="關閉">${IC.close}</button></div>${x?`<div class="pl-s">${esc(sTitle(x))}</div>`:''}${list}<form class="pl-f"><input name="n" maxlength="30" placeholder="${mode==='add'?'新播放清單的名稱':'播放清單名稱'}" value="${rp?esc(rp.name):''}" autocomplete="off" enterkeyhint="done"><button type="submit">${rp?'儲存':'新增'}</button></form></div>`;
+    sh.addEventListener('click',e=>{
+      if(e.target===sh||e.target.closest('[data-c]')){ close(); return; }
+      const t=e.target.closest('[data-t]'); if(!t) return; const p=pls.find(z=>z.id===t.dataset.t); if(!p) return;
+      const at=p.keys.indexOf(k); if(at>=0) p.keys.splice(at,1); else p.keys.push(k); savePl(); changed=true;
+      t.classList.toggle('on',at<0); const sm=t.querySelector('small'); if(sm) sm.textContent=p.keys.length+' 首'; plToast(at<0?'已加入「'+p.name+'」':'已從「'+p.name+'」移除');
+    });
+    sh.querySelector('form').addEventListener('submit',e=>{
+      e.preventDefault(); const name=sh.querySelector('input').value.trim().slice(0,30); if(!name) return;
+      if(rp){ rp.name=name; savePl(); changed=true; close(); return; }
+      const p={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),name,keys:k?[k]:[]}; pls.push(p); savePl(); changed=true;
+      if(x) plToast('已加入「'+name+'」');
+      else { stuGrp=PLK+p.id; changed=true; document.body.classList.add('list'); window.scrollTo(0,0); }
+      close();
+    });
+    document.body.appendChild(sh); void sh.offsetWidth; sh.classList.add('on');
+    if(mode!=='add'){ const i=sh.querySelector('input'); setTimeout(()=>{ try{ i.focus(); i.select(); }catch(e){} },60); }
+  }
   const HEART='<svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.6 3 5.5 6.2 5.5c1.9 0 3.4 1 4.3 2.4h3C14.4 6.5 15.9 5.5 17.8 5.5c3.2 0 5 3.1 3.7 6.3C19.5 16.4 12 21 12 21z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="currentColor"/></svg>';
 
   // ---------- 首頁（像 Spotify）：歌手、最近播放、我的最愛、全部歌曲
@@ -5294,6 +5354,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     const rec=RECENT.map(k=>byKey[k]).filter(i=>i!=null).slice(0,10);
     const fav=psongs.map((x,i)=>favs.has(sKey(x))?i:-1).filter(i=>i>=0);
     let h=`<div class="hm"><div class="hmh"><small>台語歌廳</small><h2>食飽未？來高歌一曲吧～</h2><p>${psongs.length} 首歌・${groups.length} 位歌手</p><button class="pa" data-a="play" title="播放全部">${IC.play}</button><button class="sh${stuShuf?' on':''}" data-a="shuf">${IC.shuf}<span>隨機播放</span></button></div>`;
+    h+=`<h3>我的播放清單</h3><div class="hrow">${pls.map(p=>`<div class="hcd pcd" data-pl="${p.id}">${plCover(p)}<b>${esc(p.name)}</b><small>${plIdx(p).length} 首歌</small></div>`).join('')}<div class="hcd pcd pnew" data-plnew="1"><span class="cv">${IC.plus}</span><b>新增播放清單</b><small>收藏你喜歡的歌</small></div></div>`;
     const NOW=Date.now(), nw=psongs.map((x,i)=>({i,t:Date.parse(x.f&&x.f.created||'')})).filter(z=>z.t&&NOW-z.t<30*864e5&&NOW>=z.t-864e5).sort((a,b)=>b.t-a.t).slice(0,12).map(z=>z.i);
     if(nw.length) h+=`<h3>本月新歌<span class="newtag">NEW</span></h3><div class="hrow">${nw.map(homeCard).join('')}</div>`;
     if(groups.length){ h+=`<h3>歌手</h3><div class="hrow">`+groups.map(g=>{ const ph=artPhoto(g); return `<div class="art" data-g="${esc(g)}"><span class="ph" style="background:${coverBg(g)}${ph?`;background:url('${esc(ph)}') center/cover no-repeat,${coverBg(g)}`:''}">${ph?'':esc([...g][0]||'')}</span><b>${esc(g)}</b><small>${cnt[g]} 首</small></div>`; }).join('')+`</div>`; }
@@ -5305,26 +5366,29 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   function renderStu(){
     const q=fold($('pq').value), groups=[]; const cnt={};
     psongs.forEach(x=>{ const g=x.group||''; if(!(g in cnt)){ cnt[g]=0; groups.push(g); } cnt[g]++; });
-    if(stuGrp!==null&&stuGrp!==HOME_K&&stuGrp!==FAV_K&&!(stuGrp in cnt)) stuGrp=HOME_K;
+    if(stuGrp!==null&&stuGrp!==HOME_K&&stuGrp!==FAV_K&&!plOf(stuGrp)&&!(stuGrp in cnt)) stuGrp=HOME_K;
     const nfav=psongs.filter(x=>favs.has(sKey(x))).length;
     $('stuLib').innerHTML=`<button class="it${stuGrp===HOME_K?' on':''}" data-g="${HOME_K}" title="首頁"><span class="cv all">${IC.home}</span><span class="nm">首頁</span></button>`
       +`<button class="it${stuGrp===null?' on':''}" data-g="" title="全部歌曲"><span class="cv all">${IC.note}</span><span class="nm">全部歌曲</span><small>${psongs.length}</small></button>`
       +`<button class="it${stuGrp===FAV_K?' on':''}" data-g="${FAV_K}" title="我的最愛"><span class="cv fav">${IC.heart}</span><span class="nm">我的最愛</span><small>${nfav}</small></button>`
+      +pls.map(p=>`<button class="it${stuGrp===PLK+p.id?' on':''}" data-g="${PLK+p.id}" title="${esc(p.name)}">${plCover(p)}<span class="nm">${esc(p.name)}</span><small>${plIdx(p).length}</small></button>`).join('')
+      +`<button class="it" data-plnew="1" title="新增播放清單"><span class="cv all pn">${IC.plus}</span><span class="nm">新增播放清單</span></button>`
       +groups.filter(g=>g!=='').map(g=>`<button class="it${stuGrp===g?' on':''}" data-g="${esc(g)}" title="${esc(g)}"><span class="cv" style="background:${artPhoto(g)?`url('${esc(artPhoto(g))}') center/cover no-repeat,`:''}${coverBg(g)}">${artPhoto(g)?'':esc([...g][0]||'')}</span><span class="nm">${esc(g)}</span><small>${cnt[g]}</small></button>`).join('');
     const vis=stuVisible();
     let html='';
     if(stuGrp===HOME_K&&!q&&psongs.length){ $('plist').innerHTML=homeHtml(groups.filter(g=>g!==''),cnt); return; }
     if(psongs.length){
-      const ttl=(stuGrp===null||stuGrp===HOME_K)?'全部歌曲':stuGrp===FAV_K?'我的最愛':stuGrp;
-      const hph=(stuGrp!==null&&stuGrp!==HOME_K&&stuGrp!==FAV_K)?artPhoto(stuGrp):'';
-      html+=`<div class="head${hph?' hph':''}" style="--hue:hsl(${hueOf(ttl)},45%,28%)">${hph?`<i class="hbg" style="background-image:url('${esc(hph)}')"></i><span class="hav" style="background-image:url('${esc(hph)}')"></span>`:''}<div class="ht"><small>${stuGrp===null||stuGrp===HOME_K||stuGrp===FAV_K?'歌單':'歌手'}</small><h2>${esc(ttl)}</h2><p>${q?('找到 '+vis.length+' 首'):(vis.length+' 首歌')}</p></div></div>`
-        +`<div class="acts"><button class="pa" data-a="play" title="播放">${IC.play}</button><button class="sh${stuShuf?' on':''}" data-a="shuf">${IC.shuf}<span>隨機播放</span></button></div>`
+      const pl=plOf(stuGrp); const ttl=(stuGrp===null||stuGrp===HOME_K)?'全部歌曲':stuGrp===FAV_K?'我的最愛':pl?pl.name:stuGrp;
+      const hph=(stuGrp!==null&&stuGrp!==HOME_K&&stuGrp!==FAV_K&&!pl)?artPhoto(stuGrp):'';
+      html+=`<div class="head${hph?' hph':''}" style="--hue:hsl(${hueOf(ttl)},45%,28%)">${hph?`<i class="hbg" style="background-image:url('${esc(hph)}')"></i><span class="hav" style="background-image:url('${esc(hph)}')"></span>`:''}<div class="ht"><small>${pl?'播放清單':stuGrp===null||stuGrp===HOME_K||stuGrp===FAV_K?'歌單':'歌手'}</small><h2>${esc(ttl)}</h2><p>${q?('找到 '+vis.length+' 首'):(vis.length+' 首歌')}</p></div></div>`
+        +`<div class="acts"><button class="pa" data-a="play" title="播放">${IC.play}</button><button class="sh${stuShuf?' on':''}" data-a="shuf">${IC.shuf}<span>隨機播放</span></button>${pl?'<button class="pbtn" data-plren="1">重新命名</button><button class="pbtn" data-pldel="1">刪除清單</button>':''}</div>`
         +`<div class="cols"><span>#</span><span>歌名</span><span style="text-align:right">備註</span></div>`;
+      if(pl&&!vis.length) html+=`<div class="status" style="padding:30px 14px;color:#a7a7a7">${q?'找不到符合的歌':'這個播放清單還是空的。到歌曲右邊按清單圖示，就能把歌加進來。'}</div>`;
       if(stuGrp===FAV_K&&!vis.length) html+='<div class="status" style="padding:30px 14px;color:#a7a7a7">還沒有收藏。點歌曲右邊的愛心就會放進來（存在這台裝置的瀏覽器裡）。</div>';
     }
     vis.forEach((i,n)=>{ const x=psongs[i], o=x.o; const bad=!o.yt&&o.audio&&!x.media; const fv=favs.has(sKey(x));
-      html+=`<div class="song${bad?' bad':''}${i===curI?' now':''}" data-i="${i}"><span class="n">${n+1}</span><span class="tt"><span class="cv" style="${cvStyle(x)}">${coverUrl(x)?'':esc([...sTitle(x)][0]||'♪')}</span><div><b>${esc(sTitle(x))}</b><small>${esc(sArtist(x))}</small></div></span><span class="tg">${x.inst?'<em>有伴奏</em>':''}<button class="qa" data-qa="${i}" title="加入播放佇列">＋</button><button class="hr${fv?' on':''}" data-fav="${i}" title="${fv?'取消收藏':'加入我的最愛'}">${HEART}</button></span></div>`; });
-    if(!vis.length&&psongs.length&&stuGrp!==FAV_K) html+='<div class="status" style="padding:30px 14px;color:#a7a7a7">找不到符合的歌</div>';
+      html+=`<div class="song${bad?' bad':''}${i===curI?' now':''}" data-i="${i}"><span class="n">${n+1}</span><span class="tt"><span class="cv" style="${cvStyle(x)}">${coverUrl(x)?'':esc([...sTitle(x)][0]||'♪')}</span><div><b>${esc(sTitle(x))}</b><small>${esc(sArtist(x))}</small></div></span><span class="tg">${x.inst?'<em>有伴奏</em>':''}<button class="pl${plHas(sKey(x))?' on':''}" data-pladd="${i}" title="加入播放清單">${IC.plist}</button><button class="qa" data-qa="${i}" title="加入播放佇列">＋</button><button class="hr${fv?' on':''}" data-fav="${i}" title="${fv?'取消收藏':'加入我的最愛'}">${HEART}</button></span></div>`; });
+    if(!vis.length&&psongs.length&&stuGrp!==FAV_K&&!plOf(stuGrp)) html+='<div class="status" style="padding:30px 14px;color:#a7a7a7">找不到符合的歌</div>';
     $('plist').innerHTML=html;
   }
   // ---- 播放佇列：從歌單點歌時，佇列 = 當時畫面上的歌（隨機播放就先洗牌）
@@ -5347,7 +5411,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   }
   function stuMark(){
     const x=psongs[curI]; if(!x) return;
-    $('stuNow').innerHTML=`<span class="cv" style="${cvStyle(x)}">${coverUrl(x)?'':esc([...sTitle(x)][0]||'♪')}</span><div><b>${esc(sTitle(x))}</b><small>${esc(sArtist(x))}</small></div><button id="stuHeart" class="${favs.has(sKey(x))?'on':''}" title="加入我的最愛">${HEART}</button>`;
+    $('stuNow').innerHTML=`<span class="cv" style="${cvStyle(x)}">${coverUrl(x)?'':esc([...sTitle(x)][0]||'♪')}</span><div><b>${esc(sTitle(x))}</b><small>${esc(sArtist(x))}</small></div><button id="stuHeart" class="${favs.has(sKey(x))?'on':''}" title="加入我的最愛">${HEART}</button><button id="stuPl" class="${plHas(sKey(x))?'on':''}" title="加入播放清單" aria-label="加入播放清單">${IC.plist}</button>`;
     document.querySelectorAll('#plist .song').forEach(el=>el.classList.toggle('now',+el.dataset.i===curI));
     stuFill();
     const h=hueOf(sTitle(x)); $('stage').style.background=`linear-gradient(160deg,hsl(${h},42%,24%),#0b0d1a 78%)`;
@@ -5477,9 +5541,19 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     window.__stuQclose=stuQclose; $('stuQclose').onclick=stuQclose;
     qp.addEventListener('click',e=>{ const au=e.target.closest('#stuQauto'); if(au){ stuAuto=!stuAuto; au.classList.toggle('on',stuAuto); au.setAttribute('aria-checked',stuAuto); try{ localStorage.setItem('taigi-ktv-auto',stuAuto?'1':'0'); }catch(err){} if(stuAuto) stuFill(); else { const at=stuQ.indexOf(curI); stuQ=stuQ.filter((i,k)=>!(stuAutoSet.has(i)&&k>at)); stuAutoSet=new Set(); } stuQDraw(); return; } const x=e.target.closest('[data-qx]'); if(x){ stuQ.splice(+x.dataset.qx,1); stuQDraw(); return; } const r=e.target.closest('[data-qi]'); if(r&&+r.dataset.qi!==curI) playSong(psongs[+r.dataset.qi],true); });
     const toast2s=m=>{ const t=document.getElementById('miniToast'); if(!t) return; t.textContent=m; t.classList.add('on'); clearTimeout(window.__tt2); window.__tt2=setTimeout(()=>t.classList.remove('on'),1800); };
-    $('stuLib').onclick=e=>{ const b=e.target.closest('.it'); if(!b) return; stuGrp=b.dataset.g===''?null:b.dataset.g; $('stuQ')&&($('stuQ').value='',$('pq').value=''); renderStu(); document.body.classList.add('list'); window.scrollTo(0,0); };
+    $('stuLib').onclick=e=>{ const b=e.target.closest('.it'); if(!b) return; if(b.dataset.plnew){ plSheet('new'); return; } stuGrp=b.dataset.g===''?null:b.dataset.g; $('stuQ')&&($('stuQ').value='',$('pq').value=''); renderStu(); document.body.classList.add('list'); window.scrollTo(0,0); };
     $('stuQ').addEventListener('input',()=>{ $('pq').value=$('stuQ').value; renderStu(); });
     $('stuQ').addEventListener('keydown',e=>{ if(e.key==='Enter'){ const f=$('plist').querySelector('.song'); if(f) f.click(); } if(e.key==='Escape'){ $('stuQ').value=''; $('pq').value=''; renderStu(); } });
+    // 播放清單：卡片、新增、重新命名、刪除、加入清單（不要當成「點歌」）
+    $('plist').addEventListener('click',e=>{
+      const pa=e.target.closest('[data-pladd]'),pc=e.target.closest('[data-pl]'),pn=e.target.closest('[data-plnew]'),rn=e.target.closest('[data-plren]'),dl=e.target.closest('[data-pldel]');
+      if(!(pa||pc||pn||rn||dl)) return; e.stopImmediatePropagation(); e.preventDefault();
+      if(pa) plSheet('add',+pa.dataset.pladd);
+      else if(pc){ stuGrp=PLK+pc.dataset.pl; $('stuQ')&&($('stuQ').value='',$('pq').value=''); renderStu(); window.scrollTo(0,0); }
+      else if(pn) plSheet('new');
+      else if(rn){ const p=plOf(stuGrp); if(p) plSheet('rename',p.id); }
+      else if(dl){ const p=plOf(stuGrp); if(p&&confirm('刪除播放清單「'+p.name+'」？（歌曲本身不會被刪掉）')){ pls=pls.filter(z=>z!==p); savePl(); stuGrp=HOME_K; renderStu(); window.scrollTo(0,0); } }
+    },true);
     // 愛心、加入佇列：不要當成「點歌」
     $('plist').addEventListener('click',e=>{
       const f=e.target.closest('[data-fav]'), qa=e.target.closest('[data-qa]');
@@ -5489,8 +5563,8 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
         return; } },true);
     $('plist').addEventListener('click',e=>{ const a=e.target.closest('.art'); if(a){ stuGrp=a.dataset.g; renderStu(); window.scrollTo(0,0); return; } });
     $('plist').addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(!b) return; if(b.dataset.a==='shuf'){ stuShuf=!stuShuf; stuModes(); if(stuShuf){ const v=stuVisible(); if(v.length){ const i=v[Math.floor(Math.random()*v.length)]; window.__fullQ=true; playSong(psongs[i]); } } else if(curI>=0) buildQueue(curI); } else { const v=stuVisible(); if(v.length){ window.__fullQ=true; playSong(psongs[v[0]]); } } });
-    now.addEventListener('click',e=>{ if(e.target.closest('#stuHeart')) return; if(document.body.classList.contains('list')&&curI>=0&&psongs[curI]) playSong(psongs[curI]); });
-    bar.addEventListener('click',e=>{ const h=e.target.closest('#stuHeart'); if(!h) return; const x=psongs[curI]; if(!x) return; const k=sKey(x); favs.has(k)?favs.delete(k):favs.add(k); saveFav(); h.classList.toggle('on',favs.has(k)); renderStu(); });
+    now.addEventListener('click',e=>{ if(e.target.closest('#stuHeart,#stuPl')) return; if(document.body.classList.contains('list')&&curI>=0&&psongs[curI]) playSong(psongs[curI]); });
+    bar.addEventListener('click',e=>{ if(e.target.closest('#stuPl')){ if(curI>=0) plSheet('add',curI); return; } const h=e.target.closest('#stuHeart'); if(!h) return; const x=psongs[curI]; if(!x) return; const k=sKey(x); favs.has(k)?favs.delete(k):favs.add(k); saveFav(); h.classList.toggle('on',favs.has(k)); renderStu(); });
     // 回到歌單時音樂繼續播（像 Spotify），不要像編輯器那樣暫停
     $('toList').onclick=()=>{ if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); document.body.classList.add('list'); window.scrollTo(0,0); };
     $('stuBack').onclick=()=>$('toList').onclick();
