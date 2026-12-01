@@ -5378,6 +5378,10 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   const artPhoto=g=>{ const f=ARTPH[g]; if(!f) return ''; return /^https?:\/\//.test(f)?f:'artists/'+encodeURIComponent(f); };
   let RECENT=[]; try{ RECENT=JSON.parse(localStorage.getItem('taigi-ktv-recent')||'[]')||[]; }catch(e){}
   const pushRecent=x=>{ const k=sKey(x); RECENT=[k,...RECENT.filter(z=>z!==k)].slice(0,12); try{ localStorage.setItem('taigi-ktv-recent',JSON.stringify(RECENT)); }catch(e){} };
+  // 街仔路綁定同步：外層頁面把雲端的更新寫進 localStorage 時，這裡跟著重新讀取
+  window.addEventListener('storage',e=>{ if(e.storageArea!==localStorage||!/^taigi-ktv-(fav|pl|recent)$/.test(e.key||'')) return;
+    try{ favs=new Set(JSON.parse(localStorage.getItem('taigi-ktv-fav')||'[]')); const p=JSON.parse(localStorage.getItem('taigi-ktv-pl')||'[]'); pls=Array.isArray(p)?p:[]; RECENT=JSON.parse(localStorage.getItem('taigi-ktv-recent')||'[]')||[];
+      const sh=document.getElementById('plSheet'); if(sh&&sh.classList.contains('on')) return; renderStu(); }catch(x){} });
   const homeCard=i=>{ const x=psongs[i]; return `<div class="hcd" data-i="${i}"><span class="cv" style="${cvStyle(x)}">${coverUrl(x)?'':esc([...sTitle(x)][0]||'♪')}</span><b>${esc(sTitle(x))}</b><small>${esc(sArtist(x))}</small></div>`; };
   function homeHtml(groups,cnt){
         const byKey={}; psongs.forEach((x,i)=>{ byKey[sKey(x)]=i; });
