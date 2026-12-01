@@ -5335,7 +5335,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       const ttl=mode==='add'?'加入播放清單':mode==='del'?'刪除播放清單':rp?'重新命名':'新增播放清單';
       let h=`<div class="pl-card" role="dialog" aria-modal="true"><div class="pl-h"><b>${ttl}</b><button type="button" class="pl-x" data-c aria-label="關閉">${IC.close}</button></div>`;
       if(mode==='del'){
-        h+=`<div class="pl-s pl-w">要刪除「${esc(rp?rp.name:'')}」嗎？清單裡的歌曲本身不會被刪掉。</div><div class="pl-bt"><button type="button" class="pl-no" data-c>取消</button><button type="button" class="pl-del" data-del>刪除清單</button></div>`;
+        h+=`<div class="pl-s pl-w">要刪除「${esc(rp?rp.name:'')}」嗎？</div><div class="pl-bt"><button type="button" class="pl-no" data-c>取消</button><button type="button" class="pl-del" data-del>刪除清單</button></div>`;
       } else if(x){
         h+=`<div class="pl-s">${esc(sTitle(x))}</div><div class="pl-l">`
           +pls.map(p=>row(p.id,p.name,p.keys.length)).join('')+made.map(m=>row(m.id,m.name,0)).join('')
