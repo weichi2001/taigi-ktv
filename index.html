@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
+<script id="motion-js">(function(){var d=document.documentElement,K='tg-anim';function ap(){var o=false;try{o=localStorage.getItem(K)==='0'}catch(e){}d.classList.toggle('noanim',o)}ap();addEventListener('storage',function(e){if(!e.key||e.key===K)ap()});window.TGANIM={on:function(){try{return localStorage.getItem(K)!=='0'}catch(e){return true}},set:function(v){try{localStorage.setItem(K,v?'1':'0')}catch(e){}ap();try{var f=document.getElementById('ktvF');if(f&&f.contentWindow&&f.contentWindow.document)f.contentWindow.document.documentElement.classList.toggle('noanim',!v)}catch(e){}}}})();</script>
+
 <script>/* 學生模式（網址帶 ?student）：學生介面還沒準備好之前，編輯器一律不顯示；腳本壞掉也只會看到錯誤訊息，不會看到編輯器 */
 (function(){try{var d=document.documentElement;if(/[?&]student(=|&|$)/.test(location.search)||location.hash==='#student'){d.classList.add('stuBoot');setTimeout(function(){if(!document.body||!document.body.classList.contains('stu'))d.classList.add('stuFail')},9000)}}catch(e){}})();
 </script>
@@ -741,6 +743,35 @@ html.stuBoot.stuFail:not(:has(body.stu))::after{content:'載入失敗，請重�
   @media(prefers-reduced-motion:reduce){body.stu #stuQp{transition:none!important}}
 </style>
 <script>['gesturestart','gesturechange'].forEach(function(k){document.addEventListener(k,function(e){e.preventDefault()},{passive:false})});document.addEventListener('touchmove',function(e){if(e.touches.length>1)e.preventDefault()},{passive:false});</script>
+<style id="motion">
+/* 動畫層：html.noanim（設定裡關閉動畫）時全部停用 */
+@keyframes mfade{from{opacity:0}}
+@keyframes mrise{from{opacity:0;transform:translateY(14px)}}
+@keyframes mpop{from{opacity:0;transform:scale(.95) translateY(10px)}}
+@keyframes msheet{from{transform:translateY(46px);opacity:.5}}
+@keyframes mheart{0%{transform:scale(.6)}55%{transform:scale(1.3)}100%{transform:scale(1)}}
+#plist.mx .hm>*,#plist.mx .pgv>*{animation:mrise .42s cubic-bezier(.22,1,.36,1) both}
+#plist.mx .hm>*:nth-child(2){animation-delay:.04s}#plist.mx .hm>*:nth-child(3){animation-delay:.08s}#plist.mx .hm>*:nth-child(4){animation-delay:.12s}#plist.mx .hm>*:nth-child(n+5){animation-delay:.16s}
+#plist.mx .song{animation:mrise .34s cubic-bezier(.22,1,.36,1) both}
+#plist.mx .song:nth-child(2){animation-delay:.02s}#plist.mx .song:nth-child(3){animation-delay:.04s}#plist.mx .song:nth-child(4){animation-delay:.06s}#plist.mx .song:nth-child(5){animation-delay:.08s}#plist.mx .song:nth-child(6){animation-delay:.1s}#plist.mx .song:nth-child(7){animation-delay:.12s}#plist.mx .song:nth-child(8){animation-delay:.14s}#plist.mx .song:nth-child(n+9){animation-delay:.16s}
+#plist.mx .qt{animation:mrise .38s cubic-bezier(.22,1,.36,1) both}
+#plist.mx .qt:nth-child(2){animation-delay:.03s}#plist.mx .qt:nth-child(3){animation-delay:.06s}#plist.mx .qt:nth-child(4){animation-delay:.09s}#plist.mx .qt:nth-child(5){animation-delay:.12s}#plist.mx .qt:nth-child(n+6){animation-delay:.15s}
+#plist .qt,#plist .hm .art,#plist .hm .hcd,#plist .acts button{transition:transform .16s cubic-bezier(.22,1,.36,1),background-color .15s,filter .2s}
+#plist .qt:active,#plist .hm .art:active,#plist .hm .hcd:active,#plist .acts button:active,#stuTabs button:active{transform:scale(.96)}
+#stuTabs button{transition:background-color .2s,color .2s,transform .16s cubic-bezier(.22,1,.36,1)}
+@media(hover:hover){#plist .hm .hcd:hover .cv,#plist .hm .art:hover .ph{transform:scale(1.04)}}
+#plist .hm .hcd .cv,#plist .hm .art .ph{transition:transform .28s cubic-bezier(.22,1,.36,1)}
+#plist .cv i,#plist .cv[style*=url],#plist .hcd .cv{animation:mfade .4s ease both}
+#stuNow{animation:mrise .4s cubic-bezier(.22,1,.36,1) both}
+#stuNow .cv{animation:mpop .38s cubic-bezier(.22,1,.36,1) both}
+#stuNow #stuHeart.on svg{animation:mheart .4s cubic-bezier(.22,1,.36,1)}
+.qi{animation:mfade .25s ease both}
+body.stu #mini.show{animation:mfade .2s ease both}
+
+/* 關閉動畫 */
+html.noanim *,html.noanim *::before,html.noanim *::after{animation-duration:.001ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
+html.noanim #lockScr,html.noanim #lockScr .lk-ui,html.noanim #lockScr .lk-ln{transition:none}html.noanim #lockScr .lk-tx{animation:none}html.noanim body.stu #fab,html.noanim body.stu #mini,html.noanim #mini .mr,html.noanim #mini .mr .sx,html.noanim body.stu.player main,html.noanim body.stu #stuTop{transition:none!important;animation:none!important}html.noanim body.stu #stuQp{transition:none!important}
+</style>
 </head>
 <body>
 <header>
@@ -5559,6 +5590,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     return h;
   }
   function renderStu(){
+    { const pl=$('plist'); if(pl){ pl.classList.remove('mx'); void pl.offsetWidth; pl.classList.add('mx'); } }
     const q=fold($('pq').value), groups=[]; const cnt={}; if(q&&stuGrp===POD_K) stuGrp=HOME_K;
     psongs.forEach(x=>{ const g=x.group||''; if(!(g in cnt)){ cnt[g]=0; groups.push(g); } cnt[g]++; });
     if(stuGrp!==null&&stuGrp!==HOME_K&&stuGrp!==FAV_K&&stuGrp!==POD_K&&!plOf(stuGrp)&&!(stuGrp in cnt)) stuGrp=HOME_K;
