@@ -3166,7 +3166,9 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   function dataObj(){ return {v:3,yt:ytId||undefined,scen:SCEN.on||undefined,voc:{on:$('vocOn').checked,words:$('vocIn').value,color:$('vocColor').value},crop:{x:cropF.x,y:cropF.y,w:cropF.w,h:cropF.h,s:+$('scrimV').value,a:$('cropAsp').value},hap:$('hapIn').value,title:$('songTitle').value,artist:$('songArtist').value,lines:lines.map(l=>({h:l.h,r:l.r,a:l.a,b:l.b}))}; }
   const nfc=x=>{ try{ return String(x||'').normalize('NFC'); }catch(e){ return String(x||''); } };
   const sameName=(a,b)=>nfc(a)===nfc(b);
-  const STU=/[?&]student(=|&|$)/.test(location.search)||location.hash==='#student';
+  // 預設一律是學生模式；只有老師這台瀏覽器（網址加過一次 ?teacher）才會看到編輯器入口。?student 永遠強制學生模式。
+  const STU=(()=>{ if(/[?&]student(=|&|$)/.test(location.search)||location.hash==='#student') return true;
+    try{ if(/[?&]teacher(=|&|$)/.test(location.search)) localStorage.setItem('taigi-ktv-teacher','1'); return localStorage.getItem('taigi-ktv-teacher')!=='1'; }catch(e){ return true; } })();
   let PLAYER=false;   // player mode: play projects from a folder, never write the editor's state
   function save(){ if(PLAYER) return; try{ localStorage.setItem(LS,JSON.stringify(dataObj())); }catch(e){} }
   function loadObj(o){
