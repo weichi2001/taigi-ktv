@@ -77,9 +77,6 @@ html.stuBoot.stuFail:not(:has(body.stu))::after{content:'載入失敗，請重�
 
   /* KTV stage */
   #stageWrap{background:#0b0d1a;border-radius:12px;overflow:hidden}
-  #dtHint{position:absolute;top:50%;margin-top:-26px;height:52px;line-height:52px;padding:0 22px;border-radius:26px;background:rgba(0,0,0,.55);color:#fff;font-size:18px;font-weight:700;letter-spacing:.04em;pointer-events:none;opacity:0;transition:opacity .18s;z-index:30;white-space:pre}
-  #dtHint.l{left:7%} #dtHint.r{right:7%} #dtHint.on{opacity:1}
-  #stageWrap.rot #dtHint{left:50%!important;right:auto!important;transform:translateX(-50%)}
   #stage{position:relative;aspect-ratio:16/9;width:100%;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:3% 4.5% 5.5%;
     background:radial-gradient(120% 90% at 20% 10%,#22305e 0%,#0b0d1a 60%);overflow:hidden}
   #stage:fullscreen{aspect-ratio:auto;height:100vh;padding:4% 5% 6%}
@@ -5824,8 +5821,8 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       const {chars,jn,idx}=unitsOf(u); window.__stuLook(chars,idx,jn); });
     // 連點兩下 MV 畫面（歌詞字除外）：螢幕左半邊倒退 10 秒、右半邊快轉 10 秒
     (function(){
-      const st=$('stage'), wrap=$('stageWrap'); let last=null, hintT=0;
-      const hint=document.createElement('div'); hint.id='dtHint'; st.appendChild(hint);
+      const st=$('stage'), wrap=$('stageWrap'); let last=null;
+      
       st.addEventListener('pointerup',e=>{
         if(!document.body.classList.contains('stu')||e.button>0) return;
         if(e.target.closest('button,input,a,.stagebar,#fab,#mini,.lyr > .u')) { last=null; return; }
@@ -5836,8 +5833,6 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
           const dir=f<0.5?-1:1;
           let d=audio.duration; if(!isFinite(d)||!(d>0)) return;
           try{ audio.currentTime=Math.min(Math.max(0,audio.currentTime+dir*10),d-0.05); }catch(x){}
-          hint.className=dir<0?'l':'r'; hint.textContent=dir<0?'‹‹  10 秒':'10 秒  ››'; void hint.offsetWidth; hint.classList.add('on');
-          clearTimeout(hintT); hintT=setTimeout(()=>hint.classList.remove('on'),650);
         } else last={t:now,x:e.clientX,y:e.clientY};
       });
     })();
