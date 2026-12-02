@@ -5829,7 +5829,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
         const now=performance.now();
         if(last&&now-last.t<330&&Math.hypot(e.clientX-last.x,e.clientY-last.y)<48){
           last=null;
-          const r=wrap.getBoundingClientRect(), f=(e.clientX-r.left)/r.width;
+          const f=e.clientX/(window.innerWidth||document.documentElement.clientWidth||1);
           const dir=f<0.5?-1:1;
           let d=audio.duration; if(!isFinite(d)||!(d>0)) return;
           try{ audio.currentTime=Math.min(Math.max(0,audio.currentTime+dir*10),d-0.05); }catch(x){}
