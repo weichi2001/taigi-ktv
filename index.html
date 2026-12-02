@@ -77,6 +77,8 @@ html.stuBoot.stuFail:not(:has(body.stu))::after{content:'載入失敗，請重�
 
   /* KTV stage */
   #stageWrap{background:#0b0d1a;border-radius:12px;overflow:hidden}
+  #dtHint{position:absolute;top:50%;margin-top:-26px;height:52px;line-height:52px;padding:0 22px;border-radius:26px;background:rgba(0,0,0,.55);color:#fff;font-size:18px;font-weight:700;letter-spacing:.04em;pointer-events:none;opacity:0;transition:opacity .18s;z-index:30;white-space:pre}
+  #dtHint.l{left:7%} #dtHint.r{right:7%} #dtHint.on{opacity:1}
   #stage{position:relative;aspect-ratio:16/9;width:100%;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:3% 4.5% 5.5%;
     background:radial-gradient(120% 90% at 20% 10%,#22305e 0%,#0b0d1a 60%);overflow:hidden}
   #stage:fullscreen{aspect-ratio:auto;height:100vh;padding:4% 5% 6%}
@@ -5814,10 +5816,32 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       if(first){ hl.style.transition='none'; tip.style.transition='none'; }
       place(); void hl.offsetWidth; hl.style.transition=''; tip.style.transition=''; hl.classList.add('on'); tip.classList.add('on'); });
     $('stage').addEventListener('mouseleave',clearLk);
+    // 點歌詞查辭典：稍等一下，如果其實是「連點兩下」（快轉／快退），就不查
+    let lkTimer=0;
     $('stage').addEventListener('click',e=>{
       if(noLk()) return;
       const u=e.target.closest('.lyr > .u'); if(!u||!window.__stuLook) return;
-      const {chars,jn,idx}=unitsOf(u); window.__stuLook(chars,idx,jn); });
+      const {chars,jn,idx}=unitsOf(u); clearTimeout(lkTimer); lkTimer=setTimeout(()=>window.__stuLook(chars,idx,jn),280); });
+    // 連點兩下：左半邊倒退 10 秒、右半邊快轉 10 秒（手機橫放全螢幕時，上半邊倒退、下半邊快轉）
+    (function(){
+      const st=$('stage'), wrap=$('stageWrap'); let last=null, hintT=0;
+      const hint=document.createElement('div'); hint.id='dtHint'; st.appendChild(hint);
+      st.addEventListener('pointerup',e=>{
+        if(!document.body.classList.contains('stu')||e.button>0) return;
+        if(e.target.closest('button,input,a,#stagebar,.stagebar,#fab,#mini')) { last=null; return; }
+        const now=performance.now();
+        if(last&&now-last.t<330&&Math.hypot(e.clientX-last.x,e.clientY-last.y)<48){
+          last=null; clearTimeout(lkTimer);
+          const r=wrap.getBoundingClientRect(), rot=wrap.classList.contains('rot');
+          const f=rot?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width;
+          const dir=f<0.5?-1:1;
+          let d=audio.duration; if(!isFinite(d)||!(d>0)) return;
+          try{ audio.currentTime=Math.min(Math.max(0,audio.currentTime+dir*10),d-0.05); }catch(x){}
+          hint.className=dir<0?'l':'r'; hint.textContent=dir<0?'‹‹  10 秒':'10 秒  ››'; void hint.offsetWidth; hint.classList.add('on');
+          clearTimeout(hintT); hintT=setTimeout(()=>hint.classList.remove('on'),650);
+        } else last={t:now,x:e.clientX,y:e.clientY};
+      });
+    })();
 
   // ---- 學生版放大鏡：查教育部臺灣台語常用詞辭典（資料用自學站每週更新的 dict.json／ex.json）----
   (function(){
