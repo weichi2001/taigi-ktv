@@ -5490,13 +5490,13 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     if(D.busy) return;
     if(!more&&D.page>0) return;
     const n=D.page+1; if(n>D.pages) return;
-    if(n===1){ try{ const c=JSON.parse(localStorage.getItem('taigi-ktv-pod2-'+id)||'null'); if(c&&c.eps&&c.eps.length&&Date.now()-c.t<6*36e5){ Object.assign(D,{eps:c.eps,page:1,pages:c.pages||1,total:c.total||c.eps.length,err:false}); if(stuGrp===POD_K) renderStu(); return; } }catch(e){} }
+    if(n===1){ try{ const c=JSON.parse(localStorage.getItem('taigi-ktv-pod3-'+id)||'null'); if(c&&c.eps&&c.eps.length&&Date.now()-c.t<6*36e5){ Object.assign(D,{eps:c.eps,page:1,pages:c.pages||1,total:c.total||c.eps.length,err:false}); if(stuGrp===POD_K) renderStu(); return; } }catch(e){} }
     D.busy=true; D.err=false; if(stuGrp===POD_K&&n===1) renderStu();
     try{
-      const j=await fetch(POD_SITE+'api/proxy?url='+encodeURIComponent('programs/episodes/'+id)+'&page='+n+'&size=50&sortField=episode_number&sortOrder=DESC').then(r=>r.json());
+      const j=await fetch(POD_SITE+'api/proxy?url='+encodeURIComponent('programs/episodes/'+id)+'&page='+n+'&size=50&sortField=episode_number&sortOrder=ASC').then(r=>r.json());
       if(!Array.isArray(j.data)) throw 0;
       D.eps=D.eps.concat(j.data.map(e=>podMap(e,pg))); D.page=n; D.pages=(j.pagination&&j.pagination.totalPages)||1; D.total=(j.pagination&&j.pagination.totalCount)||D.eps.length;
-      if(n===1){ try{ localStorage.setItem('taigi-ktv-pod2-'+id,JSON.stringify({t:Date.now(),eps:D.eps,pages:D.pages,total:D.total})); }catch(e){} }
+      if(n===1){ try{ localStorage.setItem('taigi-ktv-pod3-'+id,JSON.stringify({t:Date.now(),eps:D.eps,pages:D.pages,total:D.total})); }catch(e){} }
     }catch(e){ D.err=true; }
     D.busy=false; if(stuGrp===POD_K) renderStu();
   }
