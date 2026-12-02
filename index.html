@@ -1,6 +1,14 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
+<script>/* 學生模式（網址帶 ?student）：學生介面還沒準備好之前，編輯器一律不顯示；腳本壞掉也只會看到錯誤訊息，不會看到編輯器 */
+(function(){try{var d=document.documentElement;if(/[?&]student(=|&|$)/.test(location.search)||location.hash==='#student'){d.classList.add('stuBoot');setTimeout(function(){if(!document.body||!document.body.classList.contains('stu'))d.classList.add('stuFail')},9000)}}catch(e){}})();
+</script>
+<style>
+html.stuBoot body:not(.stu){visibility:hidden!important}
+html.stuBoot:not(:has(body.stu))::after{content:'台語歌廳載入中…';position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#121212;color:#b3b3b3;font:600 16px/1.6 system-ui,sans-serif;letter-spacing:.08em}
+html.stuBoot.stuFail:not(:has(body.stu))::after{content:'載入失敗，請重新整理頁面（若持續發生，請回報老師）'}
+</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>台語歌廳 Tâi-gí kua-thiann</title>
