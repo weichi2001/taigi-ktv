@@ -282,9 +282,10 @@
   #stuSide,#stuTop{display:none}
   body.stu #stuSide{display:flex;position:fixed;left:8px;top:8px;bottom:8px;width:calc(var(--sw) - 8px);flex-direction:column;gap:6px;background:#121212;border-radius:12px;padding:18px 10px 12px;z-index:20;overflow:hidden}
   body.stu.played #stuSide{bottom:calc(var(--bar) + 8px)}
-  #stuSide .brand{font-size:22px;font-weight:900;padding:0 10px 12px;line-height:1.15;display:flex;align-items:flex-start;gap:8px}
+  #stuSide .brand{font-size:22px;font-weight:900;padding:0 10px 12px;line-height:1.15;display:flex;align-items:center;gap:8px}
   #stuSide .brand .bt{flex:1;min-width:0}
-  #sbTog{flex:none;width:30px;height:30px;border-radius:8px;border:0;background:transparent;color:#a7a7a7;cursor:pointer;display:grid;place-items:center;font-size:17px;margin-top:-2px}
+  #sbTog{flex:none;width:30px;height:30px;border-radius:8px;border:0;background:transparent;color:#a7a7a7;cursor:pointer;display:grid;place-items:center;padding:0}
+  #sbTog .svgi{width:18px;height:18px;display:block}
   #sbTog:hover{background:#242424;color:#fff}
   body.stu #stuSide,body.stu.player main,body.stu #stuTop{transition:width .28s cubic-bezier(.22,1,.36,1),margin-left .28s cubic-bezier(.22,1,.36,1),left .28s cubic-bezier(.22,1,.36,1)}
   @media (min-width:941px){
@@ -615,6 +616,20 @@
   @media(max-width:700px){#plist .acts .pbtn{padding:8px 14px;font-size:13px}}
   #plist .acts .pbtn{border:1px solid #555;background:none;color:#fff;border-radius:99px;padding:8px 16px;font:inherit;font-size:14px;cursor:pointer} #plist .acts .pbtn:hover{border-color:#fff}
   #stuNow #stuPl{margin-left:2px;flex:none;border:0;background:transparent;color:#a7a7a7;cursor:pointer;padding:4px;display:grid;place-items:center} #stuNow #stuPl .svgi{width:20px;height:20px} #stuNow #stuPl:hover{color:#fff} #stuNow #stuPl.on{color:var(--accent)}
+  /* 歌單建議（內嵌表單，寄到老師信箱） */
+  #sgSheet{position:fixed;inset:0;z-index:170;background:rgba(0,0,0,.55);display:grid;place-items:center;opacity:0;transition:opacity .2s;padding:16px}
+  #sgSheet.on{opacity:1}
+  #sgSheet .sg-card{position:relative;width:min(400px,100%);max-height:88vh;overflow:auto;background:#242424;color:#fff;border-radius:16px;padding:22px 20px 18px;box-shadow:0 20px 60px rgba(0,0,0,.6);transform:translateY(8px);transition:transform .2s}
+  #sgSheet.on .sg-card{transform:none}
+  #sgSheet h3{margin:0 0 4px;font-size:19px}
+  #sgSheet .sg-x{position:absolute;right:10px;top:10px;border:0;background:none;color:#a7a7a7;cursor:pointer;width:32px;height:32px;display:grid;place-items:center;border-radius:50%} #sgSheet .sg-x:hover{color:#fff} #sgSheet .sg-x .svgi{width:18px;height:18px}
+  #sgSheet label{display:block;font-size:13px;color:#a7a7a7;margin-top:14px}
+  #sgSheet input,#sgSheet textarea{display:block;width:100%;box-sizing:border-box;margin-top:6px;background:#333;border:1px solid transparent;border-radius:12px;color:#fff;font:inherit;font-size:16px;padding:10px 14px;outline:none}
+  #sgSheet textarea{resize:vertical;line-height:1.6;min-height:72px} #sgSheet input:focus,#sgSheet textarea:focus{border-color:#fff}
+  #sgSheet .sg-a{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px}
+  #sgSheet .sg-m{font-size:13px;color:#a7a7a7;min-width:0}
+  #sgSheet .sg-go,#sgSheet .sg-ok{border:0;border-radius:99px;background:var(--accent);color:#000;font:inherit;font-weight:700;font-size:15px;padding:10px 24px;cursor:pointer;flex:none} #sgSheet .sg-go:disabled{opacity:.5}
+  #sgSheet .sg-done{text-align:center;padding:18px 0 4px} #sgSheet .sg-done p{color:#cfcfcf;font-size:14px;margin:6px 0 18px}
   #plSheet{position:fixed;inset:0;z-index:160;background:rgba(0,0,0,.55);display:grid;place-items:center;opacity:0;transition:opacity .2s;padding:16px}
   #plSheet.on{opacity:1}
   #plSheet .pl-card{width:min(380px,100%);max-height:min(560px,86vh);overflow:auto;background:#242424;color:#fff;border-radius:16px;padding:18px 18px 16px;box-shadow:0 20px 60px rgba(0,0,0,.6);transform:translateY(8px);transition:transform .25s cubic-bezier(.22,1,.36,1)}
@@ -3662,6 +3677,8 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     rep:_st('<path d="M17 2.5l3.5 3.5-3.5 3.5"/><path d="M3.5 11V9.5A3.5 3.5 0 0 1 7 6h13.5"/><path d="M7 21.5L3.5 18 7 14.5"/><path d="M20.5 13v1.5A3.5 3.5 0 0 1 17 18H3.5"/>'),
     rep1:_st('<path d="M17 2.5l3.5 3.5-3.5 3.5"/><path d="M3.5 11V9.5A3.5 3.5 0 0 1 7 6h13.5"/><path d="M7 21.5L3.5 18 7 14.5"/><path d="M20.5 13v1.5A3.5 3.5 0 0 1 17 18H3.5"/><path d="M11 10.5l1.6-1v6"/>'),
     queue:_st('<path d="M4 6.5h16M4 12h16M4 17.5h9"/>'),
+    chL:_st('<path d="M11 6l-6 6 6 6M18 6l-6 6 6 6"/>'),
+    chR:_st('<path d="M13 6l6 6-6 6M6 6l6 6-6 6"/>'),
     fs:_st('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),
     vol0:_s('<path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'),
     vol1:_s('<path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 9a4 4 0 0 1 0 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'),
@@ -5325,6 +5342,39 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   const plHas=k=>pls.some(p=>p.keys.includes(k));
   const plCover=(p,cls)=>{ const ix=plIdx(p).slice(0,4), c=cls?' '+cls:''; if(ix.length>=4) return `<span class="cv pcv${c}">${ix.map(i=>`<i style="${cvStyle(psongs[i])}"></i>`).join('')}</span>`; if(ix.length) return `<span class="cv${c}" style="${cvStyle(psongs[ix[0]])}"></span>`; return `<span class="cv${c}" style="background:${coverBg(p.name)}">${IC.plist}</span>`; };
   const plToast=m=>{ const t=document.getElementById('miniToast'); if(!t) return; t.textContent=m; t.classList.add('on'); clearTimeout(window.__tt2); window.__tt2=setTimeout(()=>t.classList.remove('on'),1800); };
+  // ---- 歌單建議：內嵌表單，用 Web3Forms 直接寄到老師信箱（金鑰公開用，和街仔路的問題回報同一把）
+  const SG_KEY='16b721bd-41fb-4860-a2d3-0bf25678e640';
+  function sgSheet(){
+    const old=document.getElementById('sgSheet'); if(old) old.remove();
+    const sh=document.createElement('div'); sh.id='sgSheet';
+    sh.innerHTML=`<form class="sg-card" role="dialog" aria-modal="true" aria-labelledby="sgT" novalidate><button type="button" class="sg-x" aria-label="關閉">${IC.close}</button>
+<div class="sg-main"><h3 id="sgT">歌單建議</h3>
+<label>歌名<input name="歌名" type="text" maxlength="80" autocomplete="off"></label>
+<label>歌手（選填）<input name="歌手" type="text" maxlength="60" autocomplete="off"></label>
+<label>想說的話（選填）<textarea name="備註" rows="3" maxlength="400"></textarea></label>
+<label>班級與姓名（選填）<input name="稱呼" type="text" maxlength="40" autocomplete="off" placeholder="供回覆時使用"></label>
+<input type="text" name="_honey" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;width:1px" aria-hidden="true">
+<div class="sg-a"><span class="sg-m" role="status"></span><button type="submit" class="sg-go">送出</button></div></div>
+<div class="sg-done" hidden><h3>已送出</h3><p>謝謝你的建議，老師會看看</p><button type="button" class="sg-ok">關閉</button></div></form>`;
+    document.body.appendChild(sh); requestAnimationFrame(()=>sh.classList.add('on'));
+    const f=sh.firstChild, m=f.querySelector('.sg-m'), go=f.querySelector('.sg-go');
+    const close=()=>{ sh.classList.remove('on'); setTimeout(()=>sh.remove(),200); document.removeEventListener('keydown',esc); };
+    const esc=e=>{ if(e.key==='Escape') close(); };
+    document.addEventListener('keydown',esc);
+    sh.addEventListener('mousedown',e=>{ if(e.target===sh) close(); });
+    f.querySelector('.sg-x').onclick=close; f.querySelector('.sg-ok').onclick=close;
+    setTimeout(()=>f.elements['歌名'].focus(),60);
+    f.onsubmit=async e=>{ e.preventDefault();
+      const t=f.elements['歌名'].value.trim(); if(!t){ m.textContent='請填寫歌名'; f.elements['歌名'].focus(); return; }
+      if(f.elements['_honey'].value) return;
+      go.disabled=true; m.textContent='送出中';
+      const body={access_key:SG_KEY,subject:'【台語歌廳】歌單建議：'+t,from_name:'台語歌廳',name:f.elements['稱呼'].value.trim()||'（沒填）',歌名:t,歌手:f.elements['歌手'].value.trim()||'（沒填）',備註:f.elements['備註'].value.trim()||'（沒填）',裝置:navigator.userAgent};
+      try{ const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(body)}); const j=await r.json().catch(()=>({}));
+        if(!r.ok||j.success!==true) throw 0;
+        f.querySelector('.sg-main').hidden=true; f.querySelector('.sg-done').hidden=false;
+      }catch(x){ m.textContent='送出失敗，請稍後再試'; }
+      go.disabled=false; };
+  }
   function plSheet(mode,arg){
     const old=document.getElementById('plSheet'); if(old) old.remove();
     const sh=document.createElement('div'); sh.id='plSheet';
@@ -5487,8 +5537,8 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     document.body.classList.add('stu','dark');
     { let m=document.querySelector('meta[name=theme-color]'); if(!m){ m=document.createElement('meta'); m.name='theme-color'; document.head.append(m); } m.content='#000000'; }
     const side=document.createElement('aside'); side.id='stuSide';
-    side.innerHTML=`<div class="brand"><div class="bt">台語歌廳<span class="rom">Tâi-gí kua-thiann</span></div><button id="sbTog" aria-label="收起或展開側邊欄">«</button></div><div class="hd">歌單</div><div class="lib" id="stuLib"></div><div class="ft"><a id="stuHome" class="home" href="https://weichi2001.github.io/taigi-site/" title="回街仔路"><span class="hi">${IC.home}</span><span class="ht">回街仔路</span></a><button id="stuFbSong">歌單建議</button><button id="stuFbBug">問題回報</button></div>`;
-    const sbSet=off=>{ document.body.classList.toggle('sb-off',off); const b=side.querySelector('#sbTog'); b.textContent=off?'»':'«'; b.title=off?'展開歌單':'收起歌單'; try{ localStorage.setItem('taigi-ktv-sb',off?'1':'0'); }catch(e){} };
+    side.innerHTML=`<div class="brand"><div class="bt">台語歌廳<span class="rom">Tâi-gí kua-thiann</span></div><button id="sbTog" aria-label="收起或展開側邊欄">${IC.chL}</button></div><div class="hd">歌單</div><div class="lib" id="stuLib"></div><div class="ft"><a id="stuHome" class="home" href="https://weichi2001.github.io/taigi-site/" title="回街仔路"><span class="hi">${IC.home}</span><span class="ht">回街仔路</span></a><button id="stuFbSong">歌單建議</button></div>`;
+    const sbSet=off=>{ document.body.classList.toggle('sb-off',off); const b=side.querySelector('#sbTog'); b.innerHTML=off?IC.chR:IC.chL; b.title=off?'展開歌單':'收起歌單'; try{ localStorage.setItem('taigi-ktv-sb',off?'1':'0'); }catch(e){} };
     let sbOff=false; try{ sbOff=localStorage.getItem('taigi-ktv-sb')==='1'; }catch(e){}
     sbSet(sbOff);
     side.querySelector('#sbTog').onclick=()=>sbSet(!document.body.classList.contains('sb-off'));
@@ -5604,7 +5654,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     $('toList').onclick=()=>{ if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); document.body.classList.add('list'); window.scrollTo(0,0); };
     $('stuBack').onclick=()=>$('toList').onclick();
     audio.addEventListener('ended',()=>{ if(!rec) setTimeout(()=>stuStep(1,true),600); });
-    $('stuFbSong').onclick=()=>window.open(FB.song.form,'_blank','noopener'); $('stuFbBug').onclick=()=>window.open(FB.bug.form,'_blank','noopener');
+    $('stuFbSong').onclick=()=>sgSheet();
     // 歌詞的字：滑過去整個詞發光（含連字符的詞就是整個詞），上方浮出「查○○」提示；點一下查辭典
     const tip=document.createElement('div'); tip.id='stuTip'; document.body.append(tip);
     const hl=document.createElement('div'); hl.id='stuHl'; document.body.append(hl);
