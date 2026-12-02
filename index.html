@@ -624,6 +624,12 @@
   #stuTabs{display:none}
   #plist .qgrid{display:none} #plist .hm .pd{background:linear-gradient(135deg,#7b4dff,#c8479d)!important}
   #plist .hm.pod .hmh.pdh{background:linear-gradient(180deg,#3a2f52,#121212)}
+  #plist .pgrid{padding:6px 8px} #plist .pg{display:flex;gap:14px;padding:10px 6px;border-radius:12px;cursor:pointer} #plist .pg:hover{background:#1f1f1f}
+  #plist .pg .pc{flex:none;width:92px;height:92px;border-radius:10px;background:#2a2a2a center/cover no-repeat}
+  #plist .pg div{min-width:0;align-self:center} #plist .pg b{font-size:17px;color:#fff;display:block} #plist .pg small{display:block;margin-top:3px;font-size:13px;color:#a7a7a7} #plist .pg p{margin:6px 0 0;font-size:13px;line-height:1.5;color:#b5b5b5}
+  #plist .pback{border:0;background:rgba(255,255,255,.1);color:#fff;border-radius:999px;font:inherit;font-size:14px;padding:6px 14px;cursor:pointer;margin-bottom:6px}
+  #plist .pmore{text-align:center;padding:10px 0 28px} #plist .pmore button{border:0;border-radius:999px;background:#2a2a2a;color:#fff;font:inherit;font-size:14px;padding:10px 24px;cursor:pointer} #plist .pmore button:disabled{opacity:.6}
+  #plist .podc .cv{aspect-ratio:1/1}
   #plist .pgo{border:0;border-radius:999px;background:var(--accent);color:#000;font:inherit;font-weight:700;font-size:15px;padding:10px 20px;cursor:pointer}
   #plist .pol{padding:0 8px} #plist .pe{display:flex;gap:12px;padding:10px 6px;border-radius:10px;cursor:pointer} #plist .pe:hover{background:#1f1f1f}
   #plist .pe .pc{flex:none;width:64px;height:64px;border-radius:8px;background:#2a2a2a center/cover no-repeat;display:grid;place-items:center;color:#a7a7a7} #plist .pe .pc .svgi{width:26px;height:26px}
@@ -5467,27 +5473,48 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     try{ favs=new Set(JSON.parse(localStorage.getItem('taigi-ktv-fav')||'[]')); const p=JSON.parse(localStorage.getItem('taigi-ktv-pl')||'[]'); pls=Array.isArray(p)?p:[]; RECENT=JSON.parse(localStorage.getItem('taigi-ktv-recent')||'[]')||[];
       const sh=document.getElementById('plSheet'); if(sh&&sh.classList.contains('on')) return; renderStu(); }catch(x){} });
   const homeCard=i=>{ const x=psongs[i]; return `<div class="hcd" data-i="${i}"><span class="cv" style="${cvStyle(x)}">${coverUrl(x)?'':esc([...sTitle(x)][0]||'♪')}</span><b>${esc(sTitle(x))}</b><small>${esc(sArtist(x))}</small></div>`; };
-  // ---- Podcast：教育廣播電台 Channel+「佇厝講台語」（公開的節目資料，音檔請到 Channel+ 收聽）
-  const POD={id:'8b9faca8-2286-459d-9e61-6e3361dd7764',name:'佇厝講台語',api:'https://channelplus.ner.gov.tw/api/v1/',site:'https://channelplus.ner.gov.tw/'};
-  let podEps=null, podErr=false, podBusy=false;
-  const podImg=r=>r?POD.site+'cms-img/'+encodeURIComponent(r):'';
-  const podMap=e=>({id:e.episodeId,n:e.episodeNumber||0,t:String(e.title||''),rd:e.releaseDate||'',dur:+e.duration||0,d:String(e.description||'').replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim(),img:(e.image&&e.image.imageRef)||(e.programImage&&e.programImage.imageRef)||''});
-  async function loadPod(){
-    if(podEps||podBusy) return; podBusy=true; podErr=false; let cached=null;
-    try{ cached=JSON.parse(localStorage.getItem('taigi-ktv-pod')||'null'); if(cached&&cached.eps&&cached.eps.length&&Date.now()-cached.t<6*36e5){ podEps=cached.eps; podBusy=false; if(stuGrp===POD_K) renderStu(); return; } }catch(e){}
+  // ---- Podcast：教育廣播電台 Channel+ 的三個臺灣台語節目（公開的節目資料，音檔請到 Channel+ 收聽）
+  const POD_SITE='https://channelplus.ner.gov.tw/';
+  const PODS=[
+    {id:'8b9faca8-2286-459d-9e61-6e3361dd7764',name:'佇厝講台語',host:'蔡淑惠、張嘉芬',img:'67fa50fe25e8a1000a0fe3dc',d:'適合全家一起收聽，從學校延伸到家庭的台語對話'},
+    {id:'5f172807-1d60-4fac-95a0-715e5bfc15f9',name:'巷仔口的臺語',host:'鄭安住',img:'677f52a6611bf2000ad4f93b',d:'以俗諺為架構，搭配時事或故事的臺灣台語教學'},
+    {id:'efe7f913-fc54-4968-9296-3f559609d710',name:'台灣閩南語我嘛會',host:'鄭安住',img:'677f52ce611bf2000ad4f94a',d:'輕鬆學臺灣台語的用法與說法'}
+  ];
+  let podSel=null; const podData={};   // podData[id]={eps:[],page:0,pages:1,total:0,busy:false,err:false}
+  const podImg=r=>r?POD_SITE+'cms-img/'+encodeURIComponent(r):'';
+  const podPg=id=>PODS.find(x=>x.id===id);
+  const podMap=(e,pg)=>({id:e.episodeId,n:e.episodeNumber||0,t:String(e.title||''),rd:String(e.releaseDate||'').slice(0,10),dur:+e.duration||0,d:String(e.description||'').replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim(),img:(e.image&&e.image.imageRef)||pg.img});
+  async function loadPod(id,more){
+    const pg=podPg(id); if(!pg) return;
+    const D=podData[id]||(podData[id]={eps:[],page:0,pages:1,total:0,busy:false,err:false});
+    if(D.busy) return;
+    if(!more&&D.page>0) return;
+    const n=D.page+1; if(n>D.pages) return;
+    if(n===1){ try{ const c=JSON.parse(localStorage.getItem('taigi-ktv-pod-'+id)||'null'); if(c&&c.eps&&c.eps.length&&Date.now()-c.t<6*36e5){ Object.assign(D,{eps:c.eps,page:1,pages:c.pages||1,total:c.total||c.eps.length,err:false}); if(stuGrp===POD_K) renderStu(); return; } }catch(e){} }
+    D.busy=true; D.err=false; if(stuGrp===POD_K&&n===1) renderStu();
     try{
-      const pg=await Promise.all([1,2,3,4,5,6].map(n=>fetch(POD.api+'episodes?keyword='+encodeURIComponent(POD.name)+'&page='+n).then(r=>r.json()).catch(()=>({}))));
-      const seen=new Set(); const eps=[].concat(...pg.map(j=>j.data||[])).filter(e=>e.programs&&e.programs.some(g=>g.programId===POD.id)&&!seen.has(e.episodeId)&&seen.add(e.episodeId)).map(podMap).sort((a,b)=>b.n-a.n);
-      if(!eps.length) throw 0;
-      podEps=eps; try{ localStorage.setItem('taigi-ktv-pod',JSON.stringify({t:Date.now(),eps})); }catch(e){}
-    }catch(e){ if(cached&&cached.eps&&cached.eps.length) podEps=cached.eps; else podErr=true; }
-    podBusy=false; if(stuGrp===POD_K) renderStu();
+      const j=await fetch(POD_SITE+'api/proxy?url='+encodeURIComponent('programs/episodes/'+id)+'&page='+n+'&size=50&sortField=episode_number&sortOrder=DESC').then(r=>r.json());
+      if(!Array.isArray(j.data)) throw 0;
+      D.eps=D.eps.concat(j.data.map(e=>podMap(e,pg))); D.page=n; D.pages=(j.pagination&&j.pagination.totalPages)||1; D.total=(j.pagination&&j.pagination.totalCount)||D.eps.length;
+      if(n===1){ try{ localStorage.setItem('taigi-ktv-pod-'+id,JSON.stringify({t:Date.now(),eps:D.eps,pages:D.pages,total:D.total})); }catch(e){} }
+    }catch(e){ D.err=true; }
+    D.busy=false; if(stuGrp===POD_K) renderStu();
   }
+  const podCard=pg=>`<div class="hcd pcd podc" data-podp="${pg.id}"><span class="cv" style="background:url('${esc(podImg(pg.img))}') center/cover no-repeat,#2a2a2a"></span><b>${esc(pg.name)}</b><small>${esc(pg.host)}</small></div>`;
   function podHtml(){
-    let h=`<div class="hm pod"><div class="hmh pdh"><small>PODCAST</small><h2>${POD.name}</h2><p>教育廣播電台 Channel+・全家一起聽的台語節目</p><button class="pgo" type="button" data-podgo="1">到 Channel+ 收聽</button></div><h3>單集</h3>`;
-    if(podErr) h+=`<div class="status" style="padding:24px 14px;color:#a7a7a7">現在連不上節目資料，請稍後再試，或直接到 Channel+ 收聽。</div>`;
-    else if(!podEps) h+=`<div class="status" style="padding:24px 14px;color:#a7a7a7">載入中…</div>`;
-    else h+=`<div class="pol">`+podEps.map(e=>`<div class="pe" data-ep="${e.id}"><span class="pc" style="${e.img?`background-image:url('${esc(podImg(e.img))}')`:''}">${e.img?'':IC.mic}</span><div><b>${esc(e.t)}</b><small>${esc(e.rd)}${e.dur?'・'+Math.max(1,Math.round(e.dur/60))+' 分鐘':''}</small><p>${esc(e.d)}</p></div></div>`).join('')+`</div><p class="pnote">音檔由國立教育廣播電台 Channel+ 提供，點選單集會在新分頁開啟收聽頁面</p>`;
+    const pg=podSel&&podPg(podSel);
+    if(!pg){
+      return `<div class="hm pod"><div class="hmh pdh"><small>PODCAST</small><h2>臺灣台語節目</h2><p>教育廣播電台 Channel+ 的台語節目，點進去看單集</p></div><div class="pgrid">`+PODS.map(g=>`<div class="pg" data-podp="${g.id}"><span class="pc" style="background-image:url('${esc(podImg(g.img))}')"></span><div><b>${esc(g.name)}</b><small>${esc(g.host)}</small><p>${esc(g.d)}</p></div></div>`).join('')+`</div><p class="pnote">音檔由國立教育廣播電台 Channel+ 提供，點選單集會在新分頁開啟收聽頁面</p></div>`;
+    }
+    const D=podData[pg.id]||{eps:[],busy:true};
+    let h=`<div class="hm pod"><div class="hmh pdh"><button class="pback" type="button" data-podback="1">‹ Podcast</button><h2>${esc(pg.name)}</h2><p>${esc(pg.host)}・教育廣播電台 Channel+${D.total?'・共 '+D.total+' 集':''}</p><button class="pgo" type="button" data-podgo="${pg.id}">到 Channel+ 收聽</button></div><h3>單集</h3>`;
+    if(D.err&&!D.eps.length) h+=`<div class="status" style="padding:24px 14px;color:#a7a7a7">現在連不上節目資料，請稍後再試，或直接到 Channel+ 收聽。</div>`;
+    else if(!D.eps.length) h+=`<div class="status" style="padding:24px 14px;color:#a7a7a7">載入中…</div>`;
+    else{
+      h+=`<div class="pol">`+D.eps.map(e=>`<div class="pe" data-ep="${e.id}"><span class="pc" style="background-image:url('${esc(podImg(e.img))}')"></span><div><b>${esc(e.t)}</b><small>${esc(e.rd)}${e.dur?'・'+Math.max(1,Math.round(e.dur/60))+' 分鐘':''}</small>${e.d?`<p>${esc(e.d)}</p>`:''}</div></div>`).join('')+`</div>`;
+      if(D.page<D.pages) h+=`<div class="pmore"><button type="button" data-podmore="${pg.id}"${D.busy?' disabled':''}>${D.busy?'載入中…':'載入更多單集'}</button></div>`;
+      else h+=`<p class="pnote">音檔由國立教育廣播電台 Channel+ 提供，點選單集會在新分頁開啟收聽頁面</p>`;
+    }
     return h+`</div>`;
   }
   const isMob=()=>matchMedia('(max-width:940px)').matches;
@@ -5508,7 +5535,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       if(rec.length) h+=`<h3>最近播放</h3><div class="hrow">${rec.map(homeCard).join('')}</div>`;
       if(nw.length) h+=`<h3>本月新歌<span class="newtag">NEW</span></h3><div class="hrow">${nw.map(homeCard).join('')}</div>`;
       if(groups.length){ h+=`<h3>歌手</h3><div class="hrow">`+groups.map(g=>{ const ph=artPhoto(g); return `<div class="art" data-g="${esc(g)}"><span class="ph" style="background:${coverBg(g)}${ph?`;background:url('${esc(ph)}') center/cover no-repeat,${coverBg(g)}`:''}">${ph?'':esc([...g][0]||'')}</span><b>${esc(g)}</b><small>${cnt[g]} 首</small></div>`; }).join('')+`</div>`; }
-      h+=`<h3>Podcast</h3><div class="hrow"><div class="hcd pcd" data-pod="1"><span class="cv pd">${IC.mic}</span><b>佇厝講台語</b><small>教育廣播電台</small></div></div></div>`;
+      h+=`<h3>Podcast</h3><div class="hrow">${PODS.map(podCard).join('')}</div></div>`;
       return h;
     }
     h+=`<h3>我的播放清單</h3><div class="hrow">${pls.map(p=>`<div class="hcd pcd" data-pl="${p.id}">${plCover(p)}<b>${esc(p.name)}</b><small>${plIdx(p).length} 首歌</small></div>`).join('')}<div class="hcd pcd pnew" data-plnew="1"><span class="cv">${IC.plus}</span><b>新增播放清單</b><small>收藏你喜歡的歌</small></div></div>`;
@@ -5533,7 +5560,8 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       +`<button class="it" data-plnew="1" title="新增播放清單"><span class="cv all pn">${IC.plus}</span><span class="nm">新增播放清單</span></button>`
       +groups.filter(g=>g!=='').map(g=>`<button class="it${stuGrp===g?' on':''}" data-g="${esc(g)}" title="${esc(g)}"><span class="cv" style="background:${artPhoto(g)?`url('${esc(artPhoto(g))}') center/cover no-repeat,`:''}${coverBg(g)}">${artPhoto(g)?'':esc([...g][0]||'')}</span><span class="nm">${esc(g)}</span><small>${cnt[g]}</small></button>`).join('');
     { const tb=$('stuTabs'); if(tb) tb.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===(stuGrp===POD_K?'pod':(stuAll?'all':'music')))); }
-    if(stuGrp===POD_K){ $('plist').innerHTML=podHtml(); loadPod(); return; }
+    if(stuGrp!==POD_K) podSel=null;
+    if(stuGrp===POD_K){ $('plist').innerHTML=podHtml(); if(podSel) loadPod(podSel); return; }
     const vis=stuVisible();
     let html='';
     if(stuGrp===HOME_K&&!q&&psongs.length){ $('plist').innerHTML=homeHtml(groups.filter(g=>g!==''),cnt,isMob()&&stuAll); return; }
@@ -5723,9 +5751,12 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
         return; } },true);
     $('plist').addEventListener('click',e=>{ if(e.target.closest('[data-sg]')){ sgSheet(); return; }
       if(e.target.closest('[data-gf]')){ stuGrp=FAV_K; $('stuQ')&&($('stuQ').value='',$('pq').value=''); renderStu(); window.scrollTo(0,0); return; }
-      if(e.target.closest('[data-pod]')){ stuGrp=POD_K; renderStu(); window.scrollTo(0,0); return; }
-      if(e.target.closest('[data-podgo]')){ window.open(POD.site+'program/'+POD.id,'_blank','noopener'); return; }
-      { const ep=e.target.closest('[data-ep]'); if(ep){ window.open(POD.site+'episode/'+ep.dataset.ep,'_blank','noopener'); return; } } const a=e.target.closest('.art'); if(a){ stuGrp=a.dataset.g; renderStu(); window.scrollTo(0,0); return; } });
+      if(e.target.closest('[data-pod]')){ stuGrp=POD_K; podSel=null; renderStu(); window.scrollTo(0,0); return; }
+      { const pp=e.target.closest('[data-podp]'); if(pp){ stuGrp=POD_K; podSel=pp.dataset.podp; renderStu(); window.scrollTo(0,0); return; } }
+      if(e.target.closest('[data-podback]')){ podSel=null; renderStu(); window.scrollTo(0,0); return; }
+      { const pm=e.target.closest('[data-podmore]'); if(pm){ loadPod(pm.dataset.podmore,true); return; } }
+      { const pgo=e.target.closest('[data-podgo]'); if(pgo){ window.open(POD_SITE+'program/'+pgo.dataset.podgo,'_blank','noopener'); return; } }
+      { const ep=e.target.closest('[data-ep]'); if(ep){ window.open(POD_SITE+'episode/'+ep.dataset.ep,'_blank','noopener'); return; } } const a=e.target.closest('.art'); if(a){ stuGrp=a.dataset.g; renderStu(); window.scrollTo(0,0); return; } });
     $('plist').addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(!b) return; if(b.dataset.a==='shuf'){ stuShuf=!stuShuf; stuModes(); if(stuShuf){ const v=stuVisible(); if(v.length){ const i=v[Math.floor(Math.random()*v.length)]; window.__fullQ=true; playSong(psongs[i]); } } else if(curI>=0) buildQueue(curI); } else { const v=stuVisible(); if(v.length){ window.__fullQ=true; playSong(psongs[v[0]]); } } });
     now.addEventListener('click',e=>{ if(e.target.closest('#stuHeart,#stuPl')) return; if(document.body.classList.contains('list')&&curI>=0&&psongs[curI]) playSong(psongs[curI]); });
     bar.addEventListener('click',e=>{ if(e.target.closest('#stuPl')){ if(curI>=0) plSheet('add',curI); return; } const h=e.target.closest('#stuHeart'); if(!h) return; const x=psongs[curI]; if(!x) return; const k=sKey(x); favs.has(k)?favs.delete(k):favs.add(k); saveFav(); h.classList.toggle('on',favs.has(k)); renderStu(); });
@@ -5734,7 +5765,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     $('stuBack').onclick=()=>$('toList').onclick();
     audio.addEventListener('ended',()=>{ if(!rec) setTimeout(()=>stuStep(1,true),600); });
     $('stuFbSong').onclick=()=>sgSheet();
-    $('stuTabs').onclick=e=>{ const b=e.target.closest('button[data-t]'); if(!b) return; const t=b.dataset.t; $('stuQ')&&($('stuQ').value='',$('pq').value=''); if(t==='pod') stuGrp=POD_K; else { stuGrp=HOME_K; stuAll=t==='all'; } renderStu(); document.body.classList.add('list'); window.scrollTo(0,0); };
+    $('stuTabs').onclick=e=>{ const b=e.target.closest('button[data-t]'); if(!b) return; const t=b.dataset.t; $('stuQ')&&($('stuQ').value='',$('pq').value=''); if(t==='pod'){ stuGrp=POD_K; podSel=null; } else { stuGrp=HOME_K; stuAll=t==='all'; } renderStu(); document.body.classList.add('list'); window.scrollTo(0,0); };
     try{ matchMedia('(max-width:940px)').addEventListener('change',()=>{ try{ renderStu(); }catch(e){} }); }catch(e){}
     $('stuHomeM').onclick=()=>{ const b=$('stuLib').querySelector('[data-g="'+HOME_K+'"]'); stuAll=true; if(b) b.click(); else { stuGrp=HOME_K; renderStu(); } window.scrollTo(0,0); };
     // 歌詞的字：滑過去整個詞發光（含連字符的詞就是整個詞），上方浮出「查○○」提示；點一下查辭典
