@@ -5352,7 +5352,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
 <label>歌名<input name="歌名" type="text" maxlength="80" autocomplete="off"></label>
 <label>歌手/樂團（選填）<input name="歌手" type="text" maxlength="60" autocomplete="off"></label>
 <label>想說的話（選填）<textarea name="備註" rows="3" maxlength="400"></textarea></label>
-<label>Email或IG（選填，更新時通知使用）<input name="稱呼" type="text" maxlength="80" autocomplete="off"></label>
+<label>Email或IG（選填）<input name="聯絡方式" type="text" maxlength="80" autocomplete="off" placeholder="更新將以聯絡方式通知"></label>
 <input type="text" name="_honey" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;width:1px" aria-hidden="true">
 <div class="sg-a"><span class="sg-m" role="status"></span><button type="submit" class="sg-go">送出</button></div></div>
 <div class="sg-done" hidden><h3>已送出</h3><p>謝謝你的建議，老師會看看</p><button type="button" class="sg-ok">關閉</button></div></form>`;
@@ -5368,7 +5368,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       const t=f.elements['歌名'].value.trim(); if(!t){ m.textContent='請填寫歌名'; f.elements['歌名'].focus(); return; }
       if(f.elements['_honey'].value) return;
       go.disabled=true; m.textContent='送出中';
-      const body={access_key:SG_KEY,subject:'【台語歌廳】歌單建議：'+t,from_name:'台語歌廳',name:'（見聯絡方式）',聯絡方式:f.elements['稱呼'].value.trim()||'（沒填）',歌名:t,歌手:f.elements['歌手'].value.trim()||'（沒填）',備註:f.elements['備註'].value.trim()||'（沒填）',裝置:navigator.userAgent};
+      const body={access_key:SG_KEY,subject:'【台語歌廳】歌單建議：'+t,from_name:'台語歌廳',name:'（見聯絡方式）',聯絡方式:f.elements['聯絡方式'].value.trim()||'（沒填）',歌名:t,歌手:f.elements['歌手'].value.trim()||'（沒填）',備註:f.elements['備註'].value.trim()||'（沒填）',裝置:navigator.userAgent};
       try{ const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(body)}); const j=await r.json().catch(()=>({}));
         if(!r.ok||j.success!==true) throw 0;
         f.querySelector('.sg-main').hidden=true; f.querySelector('.sg-done').hidden=false;
