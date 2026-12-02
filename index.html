@@ -5377,7 +5377,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   const plOf=g=>(typeof g==='string'&&g.startsWith(PLK))?pls.find(p=>p.id===g.slice(PLK.length)):null;
   const plIdx=p=>{ const m={}; psongs.forEach((x,i)=>{ m[sKey(x)]=i; }); return p.keys.map(k=>m[k]).filter(i=>i!=null); };
   const plHas=k=>pls.some(p=>p.keys.includes(k));
-  const plCover=(p,cls)=>{ const ix=plIdx(p).slice(0,4), c=cls?' '+cls:''; if(ix.length>=4) return `<span class="cv pcv${c}">${ix.map(i=>`<i style="${cvStyle(psongs[i])}"></i>`).join('')}</span>`; if(ix.length) return `<span class="cv${c}" style="${cvStyle(psongs[ix[0]])}"></span>`; return `<span class="cv${c}" style="background:${coverBg(p.name)}">${IC.plist}</span>`; };
+  const plCover=(p,cls)=>{ const ix=plIdx(p).slice(-4).reverse(), c=cls?' '+cls:''; // 最新加入的 4 首，最新在左上 if(ix.length>=4) return `<span class="cv pcv${c}">${ix.map(i=>`<i style="${cvStyle(psongs[i])}"></i>`).join('')}</span>`; if(ix.length) return `<span class="cv${c}" style="${cvStyle(psongs[ix[0]])}"></span>`; return `<span class="cv${c}" style="background:${coverBg(p.name)}">${IC.plist}</span>`; };
   const plToast=m=>{ const t=document.getElementById('miniToast'); if(!t) return; t.textContent=m; t.classList.add('on'); clearTimeout(window.__tt2); window.__tt2=setTimeout(()=>t.classList.remove('on'),1800); };
   // ---- 歌單建議：內嵌表單，用 Web3Forms 直接寄到老師信箱（金鑰公開用，和街仔路的問題回報同一把）
   const SG_KEY='16b721bd-41fb-4860-a2d3-0bf25678e640';
