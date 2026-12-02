@@ -5816,24 +5816,22 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       if(first){ hl.style.transition='none'; tip.style.transition='none'; }
       place(); void hl.offsetWidth; hl.style.transition=''; tip.style.transition=''; hl.classList.add('on'); tip.classList.add('on'); });
     $('stage').addEventListener('mouseleave',clearLk);
-    // 點歌詞查辭典：稍等一下，如果其實是「連點兩下」（快轉／快退），就不查
     let lkTimer=0;
     $('stage').addEventListener('click',e=>{
       if(noLk()) return;
       const u=e.target.closest('.lyr > .u'); if(!u||!window.__stuLook) return;
-      const {chars,jn,idx}=unitsOf(u); clearTimeout(lkTimer); lkTimer=setTimeout(()=>window.__stuLook(chars,idx,jn),280); });
-    // 連點兩下：左半邊倒退 10 秒、右半邊快轉 10 秒（手機橫放全螢幕時，上半邊倒退、下半邊快轉）
+      const {chars,jn,idx}=unitsOf(u); window.__stuLook(chars,idx,jn); });
+    // 連點兩下 MV 畫面（歌詞字除外）：螢幕左半邊倒退 10 秒、右半邊快轉 10 秒
     (function(){
       const st=$('stage'), wrap=$('stageWrap'); let last=null, hintT=0;
       const hint=document.createElement('div'); hint.id='dtHint'; st.appendChild(hint);
       st.addEventListener('pointerup',e=>{
         if(!document.body.classList.contains('stu')||e.button>0) return;
-        if(e.target.closest('button,input,a,#stagebar,.stagebar,#fab,#mini')) { last=null; return; }
+        if(e.target.closest('button,input,a,.stagebar,#fab,#mini,.lyr > .u')) { last=null; return; }
         const now=performance.now();
         if(last&&now-last.t<330&&Math.hypot(e.clientX-last.x,e.clientY-last.y)<48){
-          last=null; clearTimeout(lkTimer);
-          const r=wrap.getBoundingClientRect(), rot=wrap.classList.contains('rot');
-          const f=rot?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width;
+          last=null;
+          const r=wrap.getBoundingClientRect(), f=(e.clientX-r.left)/r.width;
           const dir=f<0.5?-1:1;
           let d=audio.duration; if(!isFinite(d)||!(d>0)) return;
           try{ audio.currentTime=Math.min(Math.max(0,audio.currentTime+dir*10),d-0.05); }catch(x){}
