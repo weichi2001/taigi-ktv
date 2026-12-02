@@ -625,6 +625,7 @@
   #sgSheet .sg-x{position:absolute;right:10px;top:10px;border:0;background:none;color:#a7a7a7;cursor:pointer;width:32px;height:32px;display:grid;place-items:center;border-radius:50%} #sgSheet .sg-x:hover{color:#fff} #sgSheet .sg-x .svgi{width:18px;height:18px}
   #sgSheet label{display:block;font-size:13px;color:#a7a7a7;margin-top:14px}
   #sgSheet input,#sgSheet textarea{display:block;width:100%;box-sizing:border-box;margin-top:6px;background:#333;border:1px solid transparent;border-radius:12px;color:#fff;font:inherit;font-size:16px;padding:10px 14px;outline:none}
+  #sgSheet input.bad{border-color:#ff8a7a} #sgSheet .sg-er{display:block;margin-top:6px;font-size:13px;font-weight:700;color:#ff8a7a} #sgSheet .sg-er[hidden]{display:none}
   #sgSheet textarea{resize:vertical;line-height:1.6;min-height:72px} #sgSheet input:focus,#sgSheet textarea:focus{border-color:#fff}
   #sgSheet .sg-a{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px}
   #sgSheet .sg-m{font-size:14px;line-height:1.4;color:#a7a7a7;min-width:0} #sgSheet .sg-m.er{color:#ff8a7a;font-weight:700}
@@ -5349,7 +5350,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     const sh=document.createElement('div'); sh.id='sgSheet';
     sh.innerHTML=`<form class="sg-card" role="dialog" aria-modal="true" aria-labelledby="sgT" novalidate><button type="button" class="sg-x" aria-label="關閉">${IC.close}</button>
 <div class="sg-main"><h3 id="sgT">歌單建議</h3>
-<label>歌名<input name="歌名" type="text" maxlength="80" autocomplete="off"></label>
+<label>歌名（必填）<input name="歌名" type="text" maxlength="80" autocomplete="off"><span class="sg-er" hidden>請填寫歌名</span></label>
 <label>歌手/樂團（選填）<input name="歌手" type="text" maxlength="60" autocomplete="off"></label>
 <label>想說的話（選填）<textarea name="備註" rows="3" maxlength="400"></textarea></label>
 <label>Email或IG（選填）<input name="聯絡方式" type="text" maxlength="80" autocomplete="off" placeholder="更新將以聯絡方式通知"></label>
@@ -5363,9 +5364,9 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     document.addEventListener('keydown',esc);
     sh.addEventListener('mousedown',e=>{ if(e.target===sh) close(); });
     f.querySelector('.sg-x').onclick=close; f.querySelector('.sg-ok').onclick=close;
-    setTimeout(()=>f.elements['歌名'].focus(),60);
+    setTimeout(()=>f.elements['歌名'].focus(),60); f.elements['歌名'].addEventListener('input',()=>{ f.elements['歌名'].classList.remove('bad'); f.querySelector('.sg-er').hidden=true; });
     f.onsubmit=async e=>{ e.preventDefault();
-      const t=f.elements['歌名'].value.trim(); if(!t){ m.className='sg-m er'; m.textContent='請填寫歌名'; f.elements['歌名'].focus(); return; }
+      const t=f.elements['歌名'].value.trim(); const ne=f.elements['歌名'], er=f.querySelector('.sg-er'); ne.classList.toggle('bad',!t); er.hidden=!!t; if(!t){ ne.focus(); return; }
       if(f.elements['botcheck'].checked) return;
       go.disabled=true; m.className='sg-m'; m.textContent='送出中…';
       const body={access_key:SG_KEY,subject:'【台語歌廳】歌單建議：'+t,from_name:'台語歌廳',name:'（見聯絡方式）',聯絡方式:f.elements['聯絡方式'].value.trim()||'（沒填）',歌名:t,歌手:f.elements['歌手'].value.trim()||'（沒填）',備註:f.elements['備註'].value.trim()||'（沒填）',裝置:navigator.userAgent};
