@@ -5154,7 +5154,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   }
   $('pq').addEventListener('input',renderSongs); document.querySelectorAll('input[name=pqBy]').forEach(r=>r.addEventListener('change',()=>{ renderSongs(); $('pq').focus(); }));
   $('pq').addEventListener('keydown',e=>{ if(e.key==='Escape'){ $('pq').value=''; renderSongs(); } if(e.key==='Enter'){ const f=$('plist').querySelector('.song'); if(f) f.click(); } });
-  $('plist').onclick=async e=>{ const el=e.target.closest('.song,.hcd'); if(!el) return; await playSong(psongs[+el.dataset.i]); };
+  $('plist').onclick=async e=>{ const el=e.target.closest('.song,.hcd'); if(!el) return; if(typeof STU!=='undefined'&&STU&&el.classList.contains('song')&&(plOf(stuGrp)||stuGrp===FAV_K)) window.__fullQ=true; await playSong(psongs[+el.dataset.i]); };
   let playTok=0; const SILENT='data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
   async function playSong(s,force){
     if(STU&&!force&&curI>=0&&psongs[curI]===s){ document.body.classList.remove('list'); stuMark(); setTimeout(()=>{ applyStyle(); applyCrop(); relayoutHy(); },0); return; }
@@ -5430,7 +5430,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   // 佇列預設只有正在播的這首；按「隨機播放」才會把畫面上的歌洗牌排進來，其餘靠 ＋ 或自動推薦
   function buildQueue(start,full){
     stuAutoSet=new Set();
-    if(full){ let q=stuVisible(); if(!q.includes(start)) q=[start,...q]; const rest=q.filter(i=>i!==start); stuQ=[start,...(stuShuf?shuffleArr(rest):rest)]; }
+    if(full){ let q=stuVisible(); if(!q.includes(start)) q=[start,...q]; const pos=q.indexOf(start); const rest=stuShuf?shuffleArr(q.filter(i=>i!==start)):q.slice(pos+1); stuQ=[start,...rest]; }
     else stuQ=[start];
     stuFill();
   }
