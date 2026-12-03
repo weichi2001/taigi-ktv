@@ -624,7 +624,10 @@ html.stuBoot.stuFail:not(:has(body.stu))::after{content:'載入失敗，請重�
   #mini .mr .sxi{overflow:hidden;min-height:0} #mini .mr.open .sx{grid-template-rows:1fr;opacity:1} #mini .mr .sx.empty,#mini .mr.open .sx.empty{display:none} #mini .mr .oth{margin-top:2px}
   #mini .mr .ex{padding:8px 12px;margin:5px 0 3px;border-left:3px solid #f0b99a;background:rgba(255,236,220,.5);border-radius:0 10px 10px 0}
   #mini .mr .ex.hasau{position:relative;padding-right:44px} #mini .mr .ex .au{position:absolute;right:6px;top:8px;width:32px;height:32px;background:none;box-shadow:none;color:#e24403;opacity:.38;transition:opacity .15s} #mini .mr .ex .au:hover,#mini .mr .ex .au:active{opacity:.8;transform:none} body.dark #mini .mr .ex .au{color:#ff9a78}
-  #mini .mr .ex .hd{font-size:17px;color:#3d3027} #mini .mr .ex .tl{font-size:13px;color:var(--ink2)} #mini .mr .ex .h{font-size:14px;color:#4a3b30}
+  /* 例句：格式與街仔路放大鏡一致（字級、行高、華語翻譯底框、喇叭大小） */
+  #mini .mr .ex{line-height:1.7}
+  #mini .mr .ex .hd{font-size:17px;color:#615045} #mini .mr .ex .tl{font-size:13px;color:#6b6860} #mini .mr .ex .h{font-size:14px;margin:7px -6px 0;padding:5px 10px;border-radius:8px;background:rgba(255,255,255,.78);color:#1c1b19;box-shadow:inset 0 0 0 1px rgba(240,185,154,.45)}
+  #mini .mr .ex .au{padding:0;display:flex;align-items:center;justify-content:center;color:#e24403!important} #mini .mr .ex .au svg{width:18px;height:18px;flex:none}
   #mini .mr .macts{display:flex;gap:6px;margin-top:10px;padding-top:10px;border-top:1px dashed rgba(97,80,69,.2)}
   #mini .mr .ml{font:inherit;font-size:13px;padding:6px 12px;border-radius:99px;border:0;background:rgba(255,255,255,.55);color:#615045;cursor:pointer;text-decoration:none}
   #mini .mr .ml:hover{background:rgba(226,68,3,.12);color:#e24403}
