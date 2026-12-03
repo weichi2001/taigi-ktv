@@ -695,6 +695,19 @@ html.stuBoot.stuFail:not(:has(body.stu))::after{content:'載入失敗，請重�
   #recEd .rc-it button{padding:2px 8px;font-size:12px}
   #recEd .rc-f{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px solid #e5e5e5;flex-wrap:wrap}#recEd .rc-m{font-size:13px;color:#555;flex:1;min-width:180px}
   html.ph body.stu #fsBtn{display:none!important}
+  /* 手機・歌單畫面底下的播放列：只留 左邊封面+歌名歌手、右邊 播放/暫停 + 加入播放清單 */
+  @media (max-width:940px){
+    body.stu.list{--bar:calc(72px + var(--sab,0px))}
+    body.stu.list #stageWrap:not(:fullscreen):not(.pseudoFs) .stagebar{flex-wrap:nowrap;align-items:center;align-content:center;column-gap:8px;row-gap:0;height:var(--bar);padding:8px 12px calc(8px + var(--sab,0px))}
+    body.stu.list #stageWrap:not(:fullscreen):not(.pseudoFs) :is(#seek,#timeLbl,#stuShuf,#stuPrev,#stuNext,#stuRep,#restartBtn,#vocQuickWrap,#voxSel,#stuQbtn,#fsBtn,#volWrap){display:none!important}
+    body.stu.list #stageWrap:not(:fullscreen):not(.pseudoFs) #stuNow #stuHeart{display:none!important}
+    body.stu.list #stageWrap:not(:fullscreen):not(.pseudoFs) .stagebar::after{display:none}
+    body.stu.list #stageWrap:not(:fullscreen):not(.pseudoFs) #stuNow{display:contents}
+    body.stu.list #stageWrap:not(:fullscreen):not(.pseudoFs) #stuNow .cv{order:1;flex:none;margin-right:12px}
+    body.stu.list #stageWrap:not(:fullscreen):not(.pseudoFs) #stuNow>div{order:2;flex:1 1 0;min-width:0;margin-right:8px}
+    body.stu.list #stageWrap:not(:fullscreen):not(.pseudoFs) #playBtn{order:3;flex:0 0 44px;width:44px;height:44px;margin:0}
+    body.stu.list #stageWrap:not(:fullscreen):not(.pseudoFs) #stuNow #stuPl{order:4;display:grid!important;place-items:center;flex:0 0 44px;width:44px;height:44px;margin:0;padding:0;border-radius:50%}
+  }
   #plSheet{position:fixed;inset:0;z-index:160;background:rgba(0,0,0,.55);display:grid;place-items:center;opacity:0;transition:opacity .2s;padding:16px}
   #plSheet.on{opacity:1}
   #plSheet .pl-card{width:min(380px,100%);max-height:min(560px,86vh);overflow:auto;background:#242424;color:#fff;border-radius:16px;padding:18px 18px 16px;box-shadow:0 20px 60px rgba(0,0,0,.6);transform:translateY(8px);transition:transform .25s cubic-bezier(.22,1,.36,1)}
@@ -3831,7 +3844,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   addEventListener('resize',()=>{ rotSync(); autoFs(); }); addEventListener('orientationchange',()=>setTimeout(()=>{ rotSync(); autoFs(); },80));
   if(PH){ try{ new MutationObserver(autoFs).observe(document.body,{attributes:true,attributeFilter:['class']}); }catch(e){} setTimeout(autoFs,400); }
   ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>tellParent(!!fsEl())));
-  const pseudoFs=on=>{ $('stageWrap').classList.toggle('pseudoFs',on); rotSync(); tellParent(on); document.body.classList.toggle('pseudoFsBody',on); applyStyle(); applyCrop(); requestAnimationFrame(relayoutHy); if(on&&!PH){ try{ screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{}); }catch(e){} } };
+  const pseudoFs=on=>{ $('stageWrap').classList.toggle('pseudoFs',on); if(on) showBar(); rotSync(); tellParent(on); document.body.classList.toggle('pseudoFsBody',on); applyStyle(); applyCrop(); requestAnimationFrame(relayoutHy); if(on&&!PH){ try{ screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{}); }catch(e){} } };
   $('fsBtn').onclick=()=>{
     const w=$('stageWrap');
     if(w.classList.contains('pseudoFs')){ pseudoFs(false); return; }
