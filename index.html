@@ -677,6 +677,23 @@ html.stuBoot.stuFail:not(:has(body.stu))::after{content:'載入失敗，請重�
   #sgSheet .sg-m{font-size:14px;line-height:1.4;color:#a7a7a7;min-width:0} #sgSheet .sg-m.er{color:#ff8a7a;font-weight:700}
   #sgSheet .sg-go,#sgSheet .sg-ok{border:0;border-radius:99px;background:var(--accent);color:#000;font:inherit;font-weight:700;font-size:15px;padding:10px 24px;cursor:pointer;flex:none} #sgSheet .sg-go:disabled{opacity:.5}
   #sgSheet .sg-done{text-align:center;padding:18px 0 4px} #sgSheet .sg-done p{color:#cfcfcf;font-size:14px;margin:6px 0 18px}
+  #plist .hm .pcd.rc small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;line-height:1.35}
+  #plist .head .rdesc{margin:6px 0 2px;font-size:14px;line-height:1.5;color:#e6e6e6;max-width:46em}
+  #recEd{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:12px;font-family:inherit}
+  #recEd .rc-card{width:min(760px,100%);max-height:92vh;display:flex;flex-direction:column;background:#fff;color:#222;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.4);overflow:hidden}
+  #recEd .rc-h{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #e5e5e5}#recEd .rc-h b{font-size:16px;margin-right:auto}
+  #recEd .rc-b{padding:12px 16px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+  #recEd .rc-tabs{display:flex;flex-wrap:wrap;gap:6px}#recEd .rc-tabs button.on{background:#222;color:#fff}
+  #recEd input[type=text],#recEd textarea{width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #ccc;border-radius:8px;font:inherit;font-size:14px}
+  #recEd textarea{height:64px;min-height:0;resize:vertical}
+  #recEd label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#555}
+  #recEd .rc-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:640px){#recEd .rc-two{grid-template-columns:1fr}}
+  #recEd .rc-col h4{margin:0 0 6px;font-size:13px;color:#555}
+  #recEd .rc-list{border:1px solid #e0e0e0;border-radius:8px;max-height:260px;overflow:auto}
+  #recEd .rc-it{display:flex;align-items:center;gap:6px;padding:6px 8px;border-bottom:1px solid #eee;font-size:13px}#recEd .rc-it:last-child{border:0}
+  #recEd .rc-it span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#recEd .rc-it small{color:#888}
+  #recEd .rc-it button{padding:2px 8px;font-size:12px}
+  #recEd .rc-f{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px solid #e5e5e5;flex-wrap:wrap}#recEd .rc-m{font-size:13px;color:#555;flex:1;min-width:180px}
   #plSheet{position:fixed;inset:0;z-index:160;background:rgba(0,0,0,.55);display:grid;place-items:center;opacity:0;transition:opacity .2s;padding:16px}
   #plSheet.on{opacity:1}
   #plSheet .pl-card{width:min(380px,100%);max-height:min(560px,86vh);overflow:auto;background:#242424;color:#fff;border-radius:16px;padding:18px 18px 16px;box-shadow:0 20px 60px rgba(0,0,0,.6);transform:translateY(8px);transition:transform .25s cubic-bezier(.22,1,.36,1)}
@@ -933,6 +950,7 @@ html.noanim #lockScr,html.noanim #lockScr .lk-ui,html.noanim #lockScr .lk-ln{tra
         <div class="row" style="margin:0;align-items:center">
           <span style="font-size:14px;font-weight:700">開發者模式</span>
           <button class="accent" id="devLoad">從 Google Drive 載入歌單</button>
+          <button id="devRec">推薦播放清單</button>
           <span class="status" id="devStat" style="margin:0"></span>
         </div>
         <div class="row" style="margin:6px 0 0;align-items:center">
@@ -5191,6 +5209,8 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   applyStyle(); updateTitle(); renderRec(); edTitle(); applyCrop(); commit('目前的內容');
   // ---------- landing + player mode
   let pfiles=[], psongs=[], curI=-1;
+  var RECS=[];
+  const recClean=L=>(Array.isArray(L)?L:[]).filter(r=>r&&r.name&&Array.isArray(r.keys)).map(r=>({id:String(r.id||r.name),name:String(r.name).slice(0,30),desc:String(r.desc||'').slice(0,80),keys:r.keys.map(String)}));
   const pmsg=m=>{ if(STU&&/^找到/.test(m||'')) m=''; const el=$('pmsg'); el.textContent=m||''; el.style.display=m?'block':'none'; };
   function enterEditor(){ $('landing').style.display='none'; }
   function enterPlayer(){
@@ -5228,6 +5248,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
         ||(!flat?null:fl.find(x=>isAud(x)&&names.includes(stem(x))&&!(o.audio&&sameName(x.name,o.audio.name))))||null;
       out.push({o,f,media,inst,group:dirOf(f)}); } }catch(e){} }
     pfiles=fl; psongs=out;
+    try{ const rf=fl.filter(f=>nfc(f.name)==='推薦播放清單.json').sort((a,b)=>String((b.f&&b.f.created)||b.created||'').localeCompare(String((a.f&&a.f.created)||a.created||'')))[0]; if(rf){ const j=JSON.parse(await rf.text()); RECS=recClean(j&&j.lists); } else RECS=[]; }catch(e){}
     psongs.sort((a,b)=>((a.group===''?1:0)-(b.group===''?1:0))||a.group.localeCompare(b.group,'zh-Hant')||String(a.o.title||a.f.name).localeCompare(String(b.o.title||b.f.name),'zh-Hant'));
     renderSongs(); if(quiet) return; document.body.classList.add('list');
     pmsg(psongs.length?('找到 '+psongs.length+' 首歌，點一首開始'):'沒有找到專案檔（.ktv.json）。在編輯器按「下載專案檔」存下來的檔案，放進資料夾就會出現在這裡。');
@@ -5416,7 +5437,8 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   const PLK='pl:';
   let pls=[]; try{ pls=JSON.parse(localStorage.getItem('taigi-ktv-pl')||'[]'); if(!Array.isArray(pls)) pls=[]; }catch(e){ pls=[]; }
   const savePl=()=>{ try{ localStorage.setItem('taigi-ktv-pl',JSON.stringify(pls)); }catch(e){} };
-  const plOf=g=>(typeof g==='string'&&g.startsWith(PLK))?pls.find(p=>p.id===g.slice(PLK.length)):null;
+  const recP=()=>RECS.map(r=>({id:'rec:'+r.id,name:r.name,desc:r.desc,keys:r.keys,rec:1}));
+  const plOf=g=>{ if(!(typeof g==='string'&&g.startsWith(PLK))) return null; const id=g.slice(PLK.length); return pls.find(p=>p.id===id)||(id.startsWith('rec:')?recP().find(p=>p.id===id):null)||null; };
   const plIdx=p=>{ const m={}; psongs.forEach((x,i)=>{ m[sKey(x)]=i; }); return p.keys.map(k=>m[k]).filter(i=>i!=null); };
   const plHas=k=>pls.some(p=>p.keys.includes(k));
   const plCover=(p,cls)=>{ const ix=plIdx(p).slice(-4).reverse(), c=cls?' '+cls:''; if(ix.length>=4) return `<span class="cv pcv${c}">${ix.map(i=>`<i style="${cvStyle(psongs[i])}"></i>`).join('')}</span>`; if(ix.length) return `<span class="cv${c}" style="${cvStyle(psongs[ix[0]])}"></span>`; return `<span class="cv${c}" style="background:${coverBg(p.name)}">${IC.plist}</span>`; };
@@ -5503,6 +5525,62 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   }
   const HEART='<svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.6 3 5.5 6.2 5.5c1.9 0 3.4 1 4.3 2.4h3C14.4 6.5 15.9 5.5 17.8 5.5c3.2 0 5 3.1 3.7 6.3C19.5 16.4 12 21 12 21z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="currentColor"/></svg>';
 
+
+  // ---------- 老師：推薦播放清單編輯器（存成「推薦播放清單.json」，放進 Drive 的 KTV 資料夾，學生那邊就會出現）
+  function recEditor(){
+    if(!psongs.length){ $('devStat').textContent='先按「從 Google Drive 載入歌單」，再開推薦播放清單'; return; }
+    const old=document.getElementById('recEd'); if(old) old.remove();
+    let W=recClean(JSON.parse(JSON.stringify(RECS))); if(!W.length){ try{ W=recClean(JSON.parse(localStorage.getItem('taigi-ktv-recs-draft')||'[]')); }catch(e){} }
+    let cur=W.length?0:-1, q='';
+    const sh=document.createElement('div'); sh.id='recEd';
+    const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+    const byKey={}; psongs.forEach(x=>{ byKey[sKey(x)]=x; });
+    const label=k=>{ const x=byKey[k]; return x?`${esc(sTitle(x))}<small>　${esc(sArtist(x))}</small>`:`${esc(k.split('|')[0])}<small>　（歌單裡找不到）</small>`; };
+    const draw=()=>{
+      const r=W[cur];
+      let h=`<div class="rc-card" role="dialog" aria-modal="true"><div class="rc-h"><b>推薦播放清單</b><button type="button" data-x>關閉</button></div><div class="rc-b">`
+        +`<div class="rc-tabs">${W.map((z,i)=>`<button type="button" class="${i===cur?'on':''}" data-t="${i}">${esc(z.name||'（未命名）')}</button>`).join('')}<button type="button" data-new>＋ 新增清單</button></div>`;
+      if(r){
+        const sel=new Set(r.keys), qq=fold(q);
+        const all=psongs.map(x=>({x,k:sKey(x)})).filter(z=>!sel.has(z.k)&&(!qq||fold(sTitle(z.x)+sArtist(z.x)).includes(qq)));
+        h+=`<label>清單名稱（最多 30 字）<input type="text" data-name maxlength="30" value="${esc(r.name)}" placeholder="例如：期中考前熱身"></label>`
+          +`<label>簡短說明（最多 80 字，會顯示在學生看到的清單卡片上）<textarea data-desc rows="2" maxlength="80" placeholder="例如：節奏慢、咬字清楚，適合剛開始練習">${esc(r.desc)}</textarea></label>`
+          +`<div class="rc-two"><div class="rc-col"><h4>清單裡的歌（${r.keys.length} 首，可調順序）</h4><div class="rc-list">${r.keys.map((k,i)=>`<div class="rc-it"><span>${label(k)}</span><button type="button" data-up="${i}" ${i?'':'disabled'}>▲</button><button type="button" data-dn="${i}" ${i<r.keys.length-1?'':'disabled'}>▼</button><button type="button" data-rm="${i}">移除</button></div>`).join('')||'<div class="rc-it"><span style="color:#888">還沒有歌，從右邊加進來</span></div>'}</div></div>`
+          +`<div class="rc-col"><h4>全部歌曲（點「加入」）</h4><input type="text" data-q placeholder="搜尋歌名或歌手" value="${esc(q)}" style="margin-bottom:6px"><div class="rc-list">${all.slice(0,80).map(z=>`<div class="rc-it"><span>${esc(sTitle(z.x))}<small>　${esc(sArtist(z.x))}</small></span><button type="button" data-add="${esc(z.k)}">加入</button></div>`).join('')||'<div class="rc-it"><span style="color:#888">沒有符合的歌</span></div>'}</div></div></div>`
+          +`<div><button type="button" data-del>刪除這份清單</button></div>`;
+      } else h+=`<div style="color:#666;font-size:14px">還沒有推薦播放清單，按「＋ 新增清單」開始。</div>`;
+      h+=`</div><div class="rc-f"><button type="button" class="accent" data-save>儲存（下載檔案）</button><span class="rc-m" data-m>編輯完按「儲存」，會下載「推薦播放清單.json」。</span></div></div>`;
+      sh.innerHTML=h;
+      if(q){ const i=sh.querySelector('[data-q]'); if(i){ i.focus(); i.setSelectionRange(q.length,q.length); } }
+    };
+    sh.addEventListener('input',e=>{ const r=W[cur]; if(!r) return;
+      if(e.target.matches('[data-name]')) r.name=e.target.value.slice(0,30);
+      else if(e.target.matches('[data-desc]')) r.desc=e.target.value.slice(0,80);
+      else if(e.target.matches('[data-q]')){ q=e.target.value; draw(); } });
+    sh.addEventListener('click',e=>{ const t=e.target.closest('button'); if(!t&&e.target===sh){ sh.remove(); return; } if(!t) return; const r=W[cur];
+      if(t.hasAttribute('data-x')){ sh.remove(); return; }
+      if(t.hasAttribute('data-new')){ W.push({id:uid(),name:'新的推薦清單',desc:'',keys:[]}); cur=W.length-1; q=''; draw(); return; }
+      if(t.dataset.t!=null){ cur=+t.dataset.t; q=''; draw(); return; }
+      if(!r&&!t.hasAttribute('data-save')) return;
+      if(t.dataset.add!=null){ r.keys.push(t.dataset.add); draw(); return; }
+      if(t.dataset.rm!=null){ r.keys.splice(+t.dataset.rm,1); draw(); return; }
+      if(t.dataset.up!=null){ const i=+t.dataset.up; [r.keys[i-1],r.keys[i]]=[r.keys[i],r.keys[i-1]]; draw(); return; }
+      if(t.dataset.dn!=null){ const i=+t.dataset.dn; [r.keys[i+1],r.keys[i]]=[r.keys[i],r.keys[i+1]]; draw(); return; }
+      if(t.hasAttribute('data-del')){ if(confirm('刪除「'+(r.name||'未命名')+'」？')){ W.splice(cur,1); cur=W.length?0:-1; draw(); } return; }
+      if(t.hasAttribute('data-save')){
+        const bad=W.findIndex(z=>!String(z.name||'').trim()); if(bad>=0){ cur=bad; draw(); sh.querySelector('[data-m]').textContent='有清單還沒取名字'; return; }
+        const out=W.map(z=>({id:z.id,name:z.name.trim(),desc:(z.desc||'').trim(),keys:z.keys.filter(k=>byKey[k])}));
+        const blob=new Blob([JSON.stringify({v:1,lists:out},null,1)],{type:'application/json'});
+        try{ localStorage.setItem('taigi-ktv-recs-draft',JSON.stringify(out)); }catch(e2){}
+        RECS=recClean(out);
+        const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='推薦播放清單.json'; document.body.appendChild(a); a.click(); setTimeout(()=>{ a.remove(); URL.revokeObjectURL(a.href); },1000);
+        sh.querySelector('[data-m]').textContent='已下載「推薦播放清單.json」。把它上傳到 Google Drive 的 KTV 資料夾（和歌曲專案檔同一層，舊的不用刪，會自動用最新的），學生重新整理就會看到。';
+        return; }
+    });
+    draw(); document.body.appendChild(sh);
+  }
+  $('devRec').onclick=recEditor;
+
   // ---------- 首頁（像 Spotify）：歌手、最近播放、我的最愛、全部歌曲
   let ARTPH={}; try{ ARTPH=JSON.parse(localStorage.getItem('taigi-ktv-artph')||'{}')||{}; }catch(e){}
   // 歌手照片：放進 artists/ 資料夾，再在 artists.json 登記「歌手名：檔名」就會自動套用
@@ -5560,6 +5638,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     return h+`</div>`;
   }
   const isMob=()=>matchMedia('(max-width:940px)').matches;
+  const recHome=()=>{ const L=recP().filter(p=>plIdx(p).length); if(!L.length) return ''; return `<h3>推薦播放清單</h3><div class="hrow">${L.map(p=>`<div class="hcd pcd rc" data-pl="${esc(p.id)}">${plCover(p)}<b>${esc(p.name)}</b><small>${esc(p.desc||(plIdx(p).length+' 首歌'))}</small></div>`).join('')}</div>`; };
   function homeHtml(groups,cnt,lite){
         const byKey={}; psongs.forEach((x,i)=>{ byKey[sKey(x)]=i; });
     const rec=RECENT.map(k=>byKey[k]).filter(i=>i!=null).slice(0,10);
@@ -5575,6 +5654,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       h+=`<div class="qgrid">${T.join('')}</div>`;
       const NOW=Date.now(), nw=psongs.map((x,i)=>({i,t:Date.parse(x.f&&x.f.created||'')})).filter(z=>z.t&&NOW-z.t<30*864e5&&NOW>=z.t-864e5).sort((a,b)=>b.t-a.t).slice(0,12).map(z=>z.i);
       if(rec.length) h+=`<h3>最近播放</h3><div class="hrow">${rec.map(homeCard).join('')}</div>`;
+      h+=recHome();
       if(nw.length) h+=`<h3>本月新歌<span class="newtag">NEW</span></h3><div class="hrow">${nw.map(homeCard).join('')}</div>`;
       if(groups.length){ h+=`<h3>歌手</h3><div class="hrow">`+groups.map(g=>{ const ph=artPhoto(g); return `<div class="art" data-g="${esc(g)}"><span class="ph" style="background:${coverBg(g)}${ph?`;background:url('${esc(ph)}') center/cover no-repeat,${coverBg(g)}`:''}">${ph?'':esc([...g][0]||'')}</span><b>${esc(g)}</b><small>${cnt[g]} 首</small></div>`; }).join('')+`</div>`; }
       h+=`<h3>Podcast</h3><div class="hrow">${PODS.map(podCard).join('')}</div></div>`;
@@ -5582,6 +5662,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     }
     h+=`<h3>我的播放清單</h3><div class="hrow">${pls.map(p=>`<div class="hcd pcd" data-pl="${p.id}">${plCover(p)}<b>${esc(p.name)}</b><small>${plIdx(p).length} 首歌</small></div>`).join('')}<div class="hcd pcd pnew" data-plnew="1"><span class="cv">${IC.plus}</span><b>新增播放清單</b><small>收藏你喜歡的歌</small></div></div>`;
     const NOW=Date.now(), nw=psongs.map((x,i)=>({i,t:Date.parse(x.f&&x.f.created||'')})).filter(z=>z.t&&NOW-z.t<30*864e5&&NOW>=z.t-864e5).sort((a,b)=>b.t-a.t).slice(0,12).map(z=>z.i);
+    h+=recHome();
     if(nw.length) h+=`<h3>本月新歌<span class="newtag">NEW</span></h3><div class="hrow">${nw.map(homeCard).join('')}</div>`;
     if(groups.length){ h+=`<h3>歌手</h3><div class="hrow">`+groups.map(g=>{ const ph=artPhoto(g); return `<div class="art" data-g="${esc(g)}"><span class="ph" style="background:${coverBg(g)}${ph?`;background:url('${esc(ph)}') center/cover no-repeat,${coverBg(g)}`:''}">${ph?'':esc([...g][0]||'')}</span><b>${esc(g)}</b><small>${cnt[g]} 首</small></div>`; }).join('')+`</div>`; }
     if(rec.length) h+=`<h3>最近播放</h3><div class="hrow">${rec.map(homeCard).join('')}</div>`;
@@ -5611,8 +5692,8 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     if(psongs.length){
       const pl=plOf(stuGrp); const ttl=(stuGrp===null||stuGrp===HOME_K)?'全部歌曲':stuGrp===FAV_K?'我的最愛':pl?pl.name:stuGrp;
       const hph=(stuGrp!==null&&stuGrp!==HOME_K&&stuGrp!==FAV_K&&!pl)?artPhoto(stuGrp):'';
-      html+=`<div class="head${hph?' hph':''}" style="--hue:hsl(${hueOf(ttl)},45%,28%)">${hph?`<i class="hbg" style="background-image:url('${esc(hph)}')"></i><span class="hav" style="background-image:url('${esc(hph)}')"></span>`:''}<div class="ht"><small>${pl?'播放清單':stuGrp===null||stuGrp===HOME_K||stuGrp===FAV_K?'歌單':'歌手'}</small><h2>${esc(ttl)}</h2><p>${q?('找到 '+vis.length+' 首'):(vis.length+' 首歌')}</p></div></div>`
-        +`<div class="acts"><button class="pa" data-a="play" title="播放">${IC.play}</button><button class="sh${stuShuf?' on':''}" data-a="shuf">${IC.shuf}<span>隨機播放</span></button>${pl?'<button class="pbtn" data-plren="1">重新命名</button><button class="pbtn" data-pldel="1">刪除清單</button>':''}</div>`
+      html+=`<div class="head${hph?' hph':''}" style="--hue:hsl(${hueOf(ttl)},45%,28%)">${hph?`<i class="hbg" style="background-image:url('${esc(hph)}')"></i><span class="hav" style="background-image:url('${esc(hph)}')"></span>`:''}<div class="ht"><small>${pl?(pl.rec?'推薦播放清單':'播放清單'):stuGrp===null||stuGrp===HOME_K||stuGrp===FAV_K?'歌單':'歌手'}</small><h2>${esc(ttl)}</h2>${pl&&pl.rec&&pl.desc?`<p class="rdesc">${esc(pl.desc)}</p>`:''}<p>${q?('找到 '+vis.length+' 首'):(vis.length+' 首歌')}</p></div></div>`
+        +`<div class="acts"><button class="pa" data-a="play" title="播放">${IC.play}</button><button class="sh${stuShuf?' on':''}" data-a="shuf">${IC.shuf}<span>隨機播放</span></button>${pl&&!pl.rec?'<button class="pbtn" data-plren="1">重新命名</button><button class="pbtn" data-pldel="1">刪除清單</button>':''}</div>`
         +`<div class="cols"><span>#</span><span>歌名</span><span style="text-align:right">備註</span></div>`;
       if(pl&&!vis.length) html+=`<div class="status" style="padding:30px 14px;color:#a7a7a7">${q?'找不到符合的歌':'這個播放清單還是空的。到歌曲右邊按清單圖示，就能把歌加進來。'}</div>`;
       if(stuGrp===FAV_K&&!vis.length) html+='<div class="status" style="padding:30px 14px;color:#a7a7a7">還沒有收藏。點歌曲右邊的愛心就會放進來（存在這台裝置的瀏覽器裡）。</div>';
