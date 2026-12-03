@@ -694,7 +694,7 @@ html.stuBoot.stuFail:not(:has(body.stu))::after{content:'載入失敗，請重�
   #recEd .rc-it span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#recEd .rc-it small{color:#888}
   #recEd .rc-it button{padding:2px 8px;font-size:12px}
   #recEd .rc-f{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px solid #e5e5e5;flex-wrap:wrap}#recEd .rc-m{font-size:13px;color:#555;flex:1;min-width:180px}
-  #lpHint{position:fixed;inset:0;z-index:99999;background:#0b0b0b;color:#fff;display:grid;place-items:center;text-align:center;font-family:inherit}#lpHint[hidden]{display:none}#lpHint p{margin:12px 0 4px;font-size:20px;font-weight:700}#lpHint small{font-size:13px;color:#a7a7a7}#lpHint svg{color:#ff7a59}
+  html.ph body.stu #fsBtn{display:none!important}
   #plSheet{position:fixed;inset:0;z-index:160;background:rgba(0,0,0,.55);display:grid;place-items:center;opacity:0;transition:opacity .2s;padding:16px}
   #plSheet.on{opacity:1}
   #plSheet .pl-card{width:min(380px,100%);max-height:min(560px,86vh);overflow:auto;background:#242424;color:#fff;border-radius:16px;padding:18px 18px 16px;box-shadow:0 20px 60px rgba(0,0,0,.6);transform:translateY(8px);transition:transform .25s cubic-bezier(.22,1,.36,1)}
@@ -3821,22 +3821,17 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement||null;
   const rotSync=()=>{ const w=$('stageWrap'); w.classList.toggle('rot',STU&&w.classList.contains('pseudoFs')&&matchMedia('(orientation:portrait)').matches&&matchMedia('(max-width:940px)').matches); };
   const tellParent=on=>{ try{ if(parent!==window) parent.postMessage({ktvFs:!!on},'*'); }catch(e){} };
-  addEventListener('resize',rotSync); addEventListener('orientationchange',()=>setTimeout(rotSync,60));
-  // ---------- 手機直放鎖定：手機實體橫放時不要跟著翻（全螢幕才由我們「模擬」轉橫）
-  // 能鎖的（Android 加到主畫面等）直接鎖直式；iPhone 網頁鎖不了，就在橫放時蓋一層「請直放」，音樂照常播
+  // ---------- 手機：沒有全螢幕鍵，跟著手機自己的方向走——手機橫放就自動進全螢幕，直放就回來（電腦版照舊有全螢幕鍵）
   const lpPhone=()=>{ try{ return matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=600; }catch(e){ return false; } };
   const lpLand=()=>{ try{ if(screen.orientation&&screen.orientation.type) return screen.orientation.type.indexOf('landscape')===0; }catch(e){} return Math.abs(+window.orientation||0)===90; };
-  const lpTry=()=>{ try{ if(STU&&lpPhone()&&screen.orientation&&screen.orientation.lock){ const r=screen.orientation.lock('portrait'); if(r&&r.catch) r.catch(()=>{}); } }catch(e){} };
-  const lpSync=()=>{ const w=$('stageWrap'); const inFs=!!fsEl()||(w&&w.classList.contains('pseudoFs'));
-    const on=STU&&lpPhone()&&lpLand()&&!inFs; let el=document.getElementById('lpHint');
-    if(on&&!el){ el=document.createElement('div'); el.id='lpHint'; el.innerHTML='<div><svg viewBox="0 0 24 24" width="46" height="46" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/></svg><p>請把手機直放</p><small>音樂還在播放，要轉橫請按影片上的全螢幕</small></div>'; document.body.appendChild(el); }
-    if(el) el.hidden=!on; };
-  addEventListener('resize',()=>{ rotSync(); lpSync(); }); addEventListener('orientationchange',()=>setTimeout(()=>{ rotSync(); lpSync(); lpTry(); },60));
-  document.addEventListener('fullscreenchange',lpSync); document.addEventListener('webkitfullscreenchange',lpSync);
-  try{ new MutationObserver(lpSync).observe($('stageWrap'),{attributes:true,attributeFilter:['class']}); }catch(e){}
-  lpTry(); lpSync(); document.addEventListener('touchend',function f(){ document.removeEventListener('touchend',f); lpTry(); lpSync(); },{passive:true});
+  const PH=STU&&lpPhone(); if(PH) document.documentElement.classList.add('ph');
+  const autoFs=()=>{ if(!PH) return; const w=$('stageWrap'), on=w.classList.contains('pseudoFs'), land=lpLand();
+    if(land&&!on&&!fsEl()&&document.body.classList.contains('played')&&w.getClientRects().length) pseudoFs(true);
+    else if(!land&&on) pseudoFs(false); };
+  addEventListener('resize',()=>{ rotSync(); autoFs(); }); addEventListener('orientationchange',()=>setTimeout(()=>{ rotSync(); autoFs(); },80));
+  if(PH){ try{ new MutationObserver(autoFs).observe(document.body,{attributes:true,attributeFilter:['class']}); }catch(e){} setTimeout(autoFs,400); }
   ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>tellParent(!!fsEl())));
-  const pseudoFs=on=>{ $('stageWrap').classList.toggle('pseudoFs',on); rotSync(); tellParent(on); document.body.classList.toggle('pseudoFsBody',on); applyStyle(); applyCrop(); requestAnimationFrame(relayoutHy); if(on){ try{ screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{}); }catch(e){} } };
+  const pseudoFs=on=>{ $('stageWrap').classList.toggle('pseudoFs',on); rotSync(); tellParent(on); document.body.classList.toggle('pseudoFsBody',on); applyStyle(); applyCrop(); requestAnimationFrame(relayoutHy); if(on&&!PH){ try{ screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{}); }catch(e){} } };
   $('fsBtn').onclick=()=>{
     const w=$('stageWrap');
     if(w.classList.contains('pseudoFs')){ pseudoFs(false); return; }
