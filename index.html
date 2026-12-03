@@ -614,7 +614,8 @@ html.stuBoot.stuFail:not(:has(body.stu))::after{content:'載入失敗，請重�
   #mini .mr .au:active{transform:scale(.94)}
   #mini .mr .mbt{display:flex;align-items:center;gap:8px;flex:none}
   #mini .nbk{flex:none;width:46px;height:46px;border-radius:50%;border:0;padding:0;cursor:pointer;display:grid;place-items:center;line-height:0;background:linear-gradient(135deg,#f6cb5e,#d9961c);color:#fff;box-shadow:0 5px 14px rgba(217,150,28,.38);transition:transform .15s}
-  #mini .nbk:active{transform:scale(.92)} #mini .nbk svg{width:22px;height:22px;fill:currentColor;transform:translateY(1px)} #mini .nbk.on{color:#241a07}
+  #mini .nbk:active{transform:scale(.92)} #mini .nbk svg{width:22px;height:22px;fill:currentColor;transform:translateY(1px)} #mini .nbk{position:relative} #mini .nbk.on{background:#fff6dc;color:#e5484d;box-shadow:0 5px 14px rgba(217,150,28,.3),inset 0 0 0 2px #f1c867} #mini .nbk::after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid #e5484d;opacity:0;pointer-events:none} #mini .nbk.pop svg{animation:nbpop .45s cubic-bezier(.3,1.4,.5,1)} #mini .nbk.pop::after{animation:nbring .5s ease-out}
+  @keyframes nbpop{0%{transform:scale(1)}35%{transform:scale(.8)}65%{transform:scale(1.28)}100%{transform:scale(1)}}@keyframes nbring{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(1.7)}}
   #mini .mr .alt{font-size:13px;color:var(--ink2);margin-top:8px}
   #mini .mr .sns{list-style:none;margin:10px 0 0;padding:0} #mini .mr .sns li{display:block;padding:3px 0}
   #mini .mr .sl{display:flex;gap:8px;align-items:baseline;font-size:15px;line-height:1.7;color:#4a3b30}
@@ -6117,7 +6118,7 @@ const nbBtn=id=>{const on=nbIds().indexOf(String(id))>=0,t=on?'已收藏，點�
 function nbPaint(){const set=new Set(nbIds());document.querySelectorAll('#mini .nbk[data-nb]').forEach(b=>{const on=set.has(b.dataset.nb);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
 document.addEventListener('click',e=>{const b=e.target.closest('#mini .nbk[data-nb]');if(!b)return;e.preventDefault();e.stopPropagation();
   const id=b.dataset.nb,had=nbIds().indexOf(id)>=0;let a=nbIds().filter(x=>x!==id);if(!had)a.push(id);
-  try{localStorage.setItem(NBK,JSON.stringify(a))}catch(x){}nbPaint();
+  try{localStorage.setItem(NBK,JSON.stringify(a))}catch(x){}nbPaint();b.classList.remove('pop');void b.offsetWidth;if(!had)b.classList.add('pop');
   if(typeof toast2s==='function')toast2s(had?'已從筆記本移除':'已收藏到筆記本')},true);
 window.addEventListener('storage',e=>{if(e.key===NBK)nbPaint()});
     mb.addEventListener('click',e=>{
