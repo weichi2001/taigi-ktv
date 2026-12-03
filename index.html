@@ -5574,7 +5574,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
         try{ localStorage.setItem('taigi-ktv-recs-draft',JSON.stringify(out)); }catch(e2){}
         RECS=recClean(out);
         const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='推薦播放清單.json'; document.body.appendChild(a); a.click(); setTimeout(()=>{ a.remove(); URL.revokeObjectURL(a.href); },1000);
-        sh.querySelector('[data-m]').textContent='已下載「推薦播放清單.json」。把它上傳到 Google Drive 的 KTV 資料夾（和歌曲專案檔同一層，舊的不用刪，會自動用最新的），學生重新整理就會看到。';
+        sh.querySelector('[data-m]').textContent='已下載「推薦播放清單.json」。把它上傳到 Google Drive 的 KTV 資料夾最外層（和各歌手資料夾並排，不要放進歌手資料夾裡；舊的不用刪，會自動用最新的），學生重新整理就會看到。';
         return; }
     });
     draw(); document.body.appendChild(sh);
