@@ -217,6 +217,18 @@ html.stuBoot.stuFail:not(:has(body.stu))::after{content:'載入失敗，請重�
     box-shadow:inset 0 2px 1px rgba(255,255,255,.95),inset 0 -7px 12px rgba(255,255,255,.14),inset 0 0 14px rgba(255,255,255,.15),0 8px 22px rgba(0,0,0,.45)}
   #lockScr .lk-kn svg{width:24px;height:24px;color:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))} #lockScr .lk-kn.back,#lockScr .lk-fl.back{transition:transform .4s cubic-bezier(.22,1.2,.36,1),width .4s cubic-bezier(.22,1.2,.36,1)}
   @media(max-height:640px){#lockScr .lk-cv{width:min(52vw,32vh)}#lockScr .lk-ly{height:92px}#lockScr .lk-ln b{font-size:22px}}
+  /* 手機橫放：封面放左邊，歌詞和解鎖條放右邊（和 iPhone 真正的鎖定畫面橫放時一樣） */
+  @media(orientation:landscape) and (max-height:520px){
+    #lockScr .lk-ui{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;column-gap:6vw;row-gap:8px;align-items:center;justify-items:center;
+      padding:calc(env(safe-area-inset-top,0px) + 12px) max(32px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 12px) max(32px,env(safe-area-inset-left,0px))}
+    #lockScr .lk-top{grid-column:1;grid-row:1/3;width:auto;gap:10px}
+    #lockScr .lk-cv{width:min(40vw,64vh);font-size:min(14vw,20vh)}
+    #lockScr .lk-ti{max-width:min(40vw,64vh)} #lockScr .lk-ti b{font-size:16px} #lockScr .lk-ti small{font-size:13px}
+    #lockScr .lk-ly{grid-column:2;grid-row:1;width:100%;height:auto;min-height:0;align-self:center}
+    #lockScr .lk-ln b{font-size:22px;line-height:1.4}
+    #lockScr .lk-sl{grid-column:2;grid-row:2;width:min(100%,340px);height:56px}
+    #lockScr .lk-kn{width:46px;height:46px;top:5px}
+  }
   @media(prefers-reduced-motion:reduce){#lockScr,#lockScr .lk-ui,#lockScr .lk-ln{transition:none}#lockScr .lk-tx{animation:none}}
 
   #volIcon{display:inline-flex;align-items:center} #volIcon .svgi{width:20px;height:20px}
