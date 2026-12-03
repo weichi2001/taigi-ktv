@@ -729,6 +729,8 @@ html.stuBoot.stuFail:not(:has(body.stu))::after{content:'載入失敗，請重�
   body.stu #stuQbtn.on{color:var(--accent)}
   body.stu #stuQp{display:flex;flex-direction:column;position:fixed;z-index:41;right:18px;top:86px;bottom:calc(var(--bar) + 18px);width:360px;border-radius:16px;background:rgba(24,24,24,.96);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid #2c2c2c;box-shadow:0 12px 44px rgba(0,0,0,.55);color:#fff;
     transform-origin:calc(100% - 60px) 100%;transform:translateY(20px) scale(.9);opacity:0;pointer-events:none;transition:transform .45s cubic-bezier(.22,1.15,.36,1),opacity .25s}
+  body.stu #stageWrap #stuQp{position:absolute;z-index:70;top:0;bottom:0;right:0;left:auto;width:min(360px,62%);height:auto;border-radius:16px 0 0 16px;transform-origin:100% 50%;transform:translateX(28px)}
+  body.stu #stageWrap #stuQp.show{transform:none}
   body.stu #stuQp[hidden]{display:none} body.stu #stuQp.show{transform:none;opacity:1;pointer-events:auto}
   #stuQp .qt{display:flex;justify-content:space-between;align-items:center;padding:16px 18px 8px} #stuQp .qt b{font-size:20px}
   #stuQp .qt button{border:0;background:#2a2a2a;color:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;display:grid;place-items:center;padding:0;line-height:0}
@@ -5848,7 +5850,11 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     shf.onclick=()=>{ stuShuf=!stuShuf; if(curI>=0) buildQueue(curI,stuShuf); stuModes(); stuQDraw(); toast2s(stuShuf?'隨機播放：開':'隨機播放：關'); };
     rep.onclick=()=>{ stuRep=stuRep==='off'?'all':stuRep==='all'?'one':'off'; stuModes(); stuQDraw(); toast2s(stuRep==='off'?'重複播放：關':stuRep==='all'?'重複播放：整個佇列':'重複播放：單曲'); };
     prev.onclick=()=>{ if(audio.currentTime>3){ audio.currentTime=0; return; } stuStep(-1); }; next.onclick=()=>stuStep(1);
-    qb.onclick=()=>{ const o=qp.hidden; if(o){ window.__stuMiniClose&&window.__stuMiniClose(); qp.hidden=false; void qp.offsetWidth; stuQDraw(); qp.classList.add('show'); document.body.classList.add('q-on'); } else stuQclose(); };
+    // 全螢幕（含模擬轉橫）時，全螢幕那層會蓋住 body 上的佇列面板，所以進全螢幕就把面板搬進那一層
+    const qHost=()=>{ const sw=$('stageWrap'), inFs=(document.fullscreenElement||document.webkitFullscreenElement)===sw||sw.classList.contains('pseudoFs'), h=inFs?sw:document.body; if(qp.parentNode!==h) h.append(qp); };
+    try{ new MutationObserver(qHost).observe($('stageWrap'),{attributes:true,attributeFilter:['class']}); }catch(e){}
+    document.addEventListener('fullscreenchange',qHost); document.addEventListener('webkitfullscreenchange',qHost);
+    qb.onclick=()=>{ qHost(); const o=qp.hidden; if(o){ window.__stuMiniClose&&window.__stuMiniClose(); qp.hidden=false; void qp.offsetWidth; stuQDraw(); qp.classList.add('show'); document.body.classList.add('q-on'); } else stuQclose(); };
     function stuQclose(){ qp.classList.remove('show'); document.body.classList.remove('q-on'); setTimeout(()=>{ if(!qp.classList.contains('show')) qp.hidden=true; },420); }
     window.__stuQclose=stuQclose; $('stuQclose').onclick=stuQclose;
     qp.addEventListener('click',e=>{ const au=e.target.closest('#stuQauto'); if(au){ stuAuto=!stuAuto; au.classList.toggle('on',stuAuto); au.setAttribute('aria-checked',stuAuto); try{ localStorage.setItem('taigi-ktv-auto',stuAuto?'1':'0'); }catch(err){} if(stuAuto) stuFill(); else { const at=stuQ.indexOf(curI); stuQ=stuQ.filter((i,k)=>!(stuAutoSet.has(i)&&k>at)); stuAutoSet=new Set(); } stuQDraw(); return; } const x=e.target.closest('[data-qx]'); if(x){ stuQ.splice(+x.dataset.qx,1); stuQDraw(); return; } const r=e.target.closest('[data-qi]'); if(r&&+r.dataset.qi!==curI) playSong(psongs[+r.dataset.qi],true); });
