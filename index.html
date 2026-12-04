@@ -101,7 +101,9 @@ html.stuBoot.stuFail:not(:has(body.stu))::after{content:'載入失敗，請重�
   .lyr{display:inline-flex;align-items:flex-end;flex-wrap:nowrap;white-space:nowrap}
   .u{position:relative;display:inline-block;margin:0 calc(var(--hsize)*.008)}
   .u.ws{margin-left:calc(var(--hsize)*.10)}
+  .u.gp{margin-left:calc(var(--hsize)*.34)}
   .lyr.nor .u.ws{margin-left:calc(var(--hsize)*.30)}
+  .lyr.nor .u.gp{margin-left:calc(var(--hsize)*.34)}
   .u:first-child{margin-left:0}
   .u .layer{display:flex;flex-direction:column;align-items:center}
   .u .fill{position:absolute;inset:0;clip-path:inset(-20% calc(100% - var(--p,0%)) -20% -5%)}
@@ -3070,7 +3072,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   // split a line of any language into tap units: one per 漢字/假名, one per 西文單字
   function tapUnits(h){
     const a=[...String(h||'')], out=[]; let pend='', sp=false;
-    const push=(c,ws)=>{ out.push({c:pend+c, s:'', ws:ws&&out.length>0, j:''}); pend=''; };
+    const push=(c,ws)=>{ out.push({c:pend+c, s:'', ws:ws&&out.length>0, gp:ws&&out.length>0, j:''}); pend=''; };
     for(let i=0;i<a.length;i++){ const ch=a[i];
       if(/\s/.test(ch)){ sp=true; continue; }
       if(CJK.test(ch)||KANA.test(ch)){ push(ch,sp); sp=false; continue; }
@@ -3128,9 +3130,9 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     }
     if(path){
       return {aligned:true, nh:n, ns:m, units:path.map(([i,j,L],q)=>{ const x=XMARK.test(syl[j].s);
-        return {c:hu.slice(i,i+L).map((u,z)=>(z&&u.sp?' ':'')+u.c+u.tail).join(''), s:x?'':syl[j].s, ws:((x?(hu[i].sp||syl[j].ws):syl[j].ws)||!!hu[i].gp)&&q>0, j:x?'':syl[j].j, hap:L>1&&!x, nx:x}; })};
+        return {c:hu.slice(i,i+L).map((u,z)=>(z&&u.sp?' ':'')+u.c+u.tail).join(''), s:x?'':syl[j].s, ws:(x?(hu[i].sp||syl[j].ws):syl[j].ws)&&q>0, gp:!!hu[i].gp&&q>0, j:x?'':syl[j].j, hap:L>1&&!x, nx:x}; })};
     }
-    return {aligned:false, nh:n, ns:m, units:hu.map((x,q)=>({c:x.c+x.tail, s:'', ws:!!x.gp&&q>0, j:''}))};
+    return {aligned:false, nh:n, ns:m, units:hu.map((x,q)=>({c:x.c+x.tail, s:'', ws:false, gp:!!x.gp&&q>0, j:''}))};
   }
   // ---------- 教學生字: words the teacher wants to stand out, coloured wherever they occur
   let VOC={on:false,words:[],color:'#ff4d4d'};
@@ -3727,7 +3729,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   // ---------- KTV stage
   function lineHTML(l){
     const units=l.units.map(u=>{ const inner=`<span class="uh">${esc(u.c)}</span>${l.aligned?`<span class="ur">${esc(dotless(u.s))||'&nbsp;'}</span>`:''}`;
-      return `<span class="u${u.ws?' ws':''}${u.j?' jn':''}${u.voc?' voc':''}"><span class="layer base">${inner}</span><span class="layer fill" aria-hidden="true">${inner}</span></span>`; }).join('');
+      return `<span class="u${u.ws?' ws':''}${u.gp?' gp':''}${u.j?' jn':''}${u.voc?' voc':''}"><span class="layer base">${inner}</span><span class="layer fill" aria-hidden="true">${inner}</span></span>`; }).join('');
     const rom=(!l.aligned&&!l.nor&&l.r)?`<span class="romwrap"><span class="romline"><span class="base">${esc(dotless(l.r))}</span><span class="fill" aria-hidden="true">${esc(dotless(l.r))}</span></span></span>`:'';
     const hys=l.aligned?l.units.map((u,k)=>u.j?`<span class="hy${(u.voc&&l.units[k+1]&&l.units[k+1].voc)?' voc':''}" data-k="${k}">${u.j}</span>`:'').join(''):'';
     return `<span class="lyr${l.nor?' nor':''}">${units}${hys}</span>${rom}`;
