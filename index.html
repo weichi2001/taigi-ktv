@@ -708,6 +708,7 @@ html.stuBoot.stuFail:not(:has(body.stu))::after{content:'載入失敗，請重�
   #recEd .rc-card{width:min(760px,100%);max-height:92vh;display:flex;flex-direction:column;background:#fff;color:#222;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.4);overflow:hidden}
   #recEd .rc-h{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #e5e5e5}#recEd .rc-h b{font-size:16px;margin-right:auto}
   #recEd .rc-b{padding:12px 16px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+  #recEd .rc-gr{display:inline-block;margin-right:6px;padding:0 2px;cursor:grab;touch-action:none;color:#999;letter-spacing:0;user-select:none;-webkit-user-select:none} #recEd .rc-tabs .on .rc-gr{color:#bbb} #recEd .rc-tabs .drg{opacity:.6;box-shadow:0 4px 14px rgba(0,0,0,.3);position:relative;z-index:2} #recEd .rc-hint{font-size:12px;color:#888;margin-top:4px;flex-basis:100%}
   #recEd .rc-tabs{display:flex;flex-wrap:wrap;gap:6px}#recEd .rc-tabs button.on{background:#222;color:#fff}
   #recEd input[type=text],#recEd textarea{width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #ccc;border-radius:8px;font:inherit;font-size:14px}
   #recEd textarea{height:64px;min-height:0;resize:vertical}
@@ -5592,7 +5593,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     const draw=()=>{
       const r=W[cur];
       let h=`<div class="rc-card" role="dialog" aria-modal="true"><div class="rc-h"><b>推薦播放清單</b><button type="button" data-x>關閉</button></div><div class="rc-b">`
-        +`<div class="rc-tabs">${W.map((z,i)=>`<button type="button" class="${i===cur?'on':''}" data-t="${i}">${esc(z.name||'（未命名）')}</button>`).join('')}<button type="button" data-new>＋ 新增清單</button></div>`;
+        +`<div class="rc-tabs">${W.map((z,i)=>`<button type="button" class="${i===cur?'on':''}" data-t="${i}">${W.length>1?'<span class="rc-gr" title="按住拖動排序" aria-label="拖動排序">⠿</span>':''}${esc(z.name||'（未命名）')}</button>`).join('')}<button type="button" data-new>＋ 新增清單</button></div>`;
       if(r){
         const sel=new Set(r.keys), qq=fold(q);
         const all=psongs.map(x=>({x,k:sKey(x)})).filter(z=>!sel.has(z.k)&&(!qq||fold(sTitle(z.x)+sArtist(z.x)).includes(qq)));
@@ -5602,15 +5603,26 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
           +`<div class="rc-col"><h4>全部歌曲（點「加入」）</h4><input type="text" data-q placeholder="搜尋歌名或歌手" value="${esc(q)}" style="margin-bottom:6px"><div class="rc-list">${all.slice(0,80).map(z=>`<div class="rc-it"><span>${esc(sTitle(z.x))}<small>　${esc(sArtist(z.x))}</small></span><button type="button" data-add="${esc(z.k)}">加入</button></div>`).join('')||'<div class="rc-it"><span style="color:#888">沒有符合的歌</span></div>'}</div></div></div>`
           +`<div><button type="button" data-del>刪除這份清單</button></div>`;
       } else h+=`<div style="color:#666;font-size:14px">還沒有推薦播放清單，按「＋ 新增清單」開始。</div>`;
+      if(W.length>1) h=h.replace('</div>'+'<label>清單名稱','<div class="rc-hint">拖動標籤左邊的 ⠿ 可以調整清單順序（學生看到的順序跟這裡一樣）</div></div><label>清單名稱');
       h+=`</div><div class="rc-f"><button type="button" class="accent" data-save>儲存（下載檔案）</button><span class="rc-m" data-m>編輯完按「儲存」，會下載「推薦播放清單.json」。</span></div></div>`;
       sh.innerHTML=h;
       if(q){ const i=sh.querySelector('[data-q]'); if(i){ i.focus(); i.setSelectionRange(q.length,q.length); } }
     };
+    // 拖動 ⠿ 調整推薦清單的順序（滑鼠、觸控都可以）
+    let drag=null;
+    sh.addEventListener('pointerdown',e=>{ const g=e.target.closest('.rc-gr'); if(!g) return; const tb=g.closest('[data-t]'); if(!tb) return;
+      e.preventDefault(); drag={tb,moved:false,id:W[+tb.dataset.t]}; tb.classList.add('drg'); try{ g.setPointerCapture(e.pointerId); }catch(x){} });
+    sh.addEventListener('pointermove',e=>{ if(!drag) return; const el=document.elementFromPoint(e.clientX,e.clientY), o=el&&el.closest&&el.closest('.rc-tabs [data-t]');
+      if(!o||o===drag.tb) return; drag.moved=true; const all=[...drag.tb.parentNode.querySelectorAll('[data-t]')]; if(all.indexOf(o)>all.indexOf(drag.tb)) o.after(drag.tb); else o.before(drag.tb); });
+    const endDrag=()=>{ if(!drag) return; const d=drag; drag=null; d.tb.classList.remove('drg');
+      if(d.moved){ const order=[...sh.querySelectorAll('.rc-tabs [data-t]')].map(b=>W[+b.dataset.t]); const keep=W[cur]; W.length=0; order.forEach(z=>W.push(z)); cur=Math.max(0,W.indexOf(keep)); sh._noClick=Date.now(); }
+      draw(); };
+    sh.addEventListener('pointerup',endDrag); sh.addEventListener('pointercancel',endDrag);
     sh.addEventListener('input',e=>{ const r=W[cur]; if(!r) return;
       if(e.target.matches('[data-name]')) r.name=e.target.value.slice(0,30);
       else if(e.target.matches('[data-desc]')) r.desc=e.target.value.slice(0,80);
       else if(e.target.matches('[data-q]')){ q=e.target.value; draw(); } });
-    sh.addEventListener('click',e=>{ const t=e.target.closest('button'); if(!t&&e.target===sh){ sh.remove(); return; } if(!t) return; const r=W[cur];
+    sh.addEventListener('click',e=>{ if(e.target.closest('.rc-gr')||(sh._noClick&&Date.now()-sh._noClick<400)){ e.stopPropagation(); return; } const t=e.target.closest('button'); if(!t&&e.target===sh){ sh.remove(); return; } if(!t) return; const r=W[cur];
       if(t.hasAttribute('data-x')){ sh.remove(); return; }
       if(t.hasAttribute('data-new')){ W.push({id:uid(),name:'新的推薦清單',desc:'',keys:[]}); cur=W.length-1; q=''; draw(); return; }
       if(t.dataset.t!=null){ cur=+t.dataset.t; q=''; draw(); return; }
