@@ -3088,12 +3088,12 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     // syllable ("sù-sī" → sù / sī), each paired with one syllable of the 台羅 line like a 漢字
     const hu=[], A=[...String(h||'')]; let sp=false;
     for(let i=0;i<A.length;i++){ const ch=A[i];
-      if(CJK.test(ch)){ hu.push({c:ch,tail:''}); sp=false; continue; }
+      if(CJK.test(ch)){ hu.push({c:ch,tail:'',gp:sp}); sp=false; continue; }
       if(/\s/.test(ch)){ sp=true; continue; }
       if(/[\p{L}\p{N}]/u.test(ch)){ let j=i,w='';
         while(j<A.length&&!CJK.test(A[j])&&/[\p{L}\p{M}\p{N}\-\u2010\u2011]/u.test(A[j])){ w+=A[j]; j++; }
         i=j-1;
-        w.split(/([-\u2010\u2011]+)/).forEach(x=>{ if(!x) return; if(/^[-\u2010\u2011]+$/.test(x)){ if(hu.length) hu[hu.length-1].tail+=x; } else { hu.push({c:x,tail:'',rom:true,sp}); sp=false; } });
+        w.split(/([-\u2010\u2011]+)/).forEach(x=>{ if(!x) return; if(/^[-\u2010\u2011]+$/.test(x)){ if(hu.length) hu[hu.length-1].tail+=x; } else { hu.push({c:x,tail:'',rom:true,sp,gp:sp}); sp=false; } });
         sp=false; continue; }
       if(hu.length) hu[hu.length-1].tail+=ch;
     }
@@ -3128,9 +3128,9 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     }
     if(path){
       return {aligned:true, nh:n, ns:m, units:path.map(([i,j,L],q)=>{ const x=XMARK.test(syl[j].s);
-        return {c:hu.slice(i,i+L).map((u,z)=>(z&&u.sp?' ':'')+u.c+u.tail).join(''), s:x?'':syl[j].s, ws:(x?(hu[i].sp||syl[j].ws):syl[j].ws)&&q>0, j:x?'':syl[j].j, hap:L>1&&!x, nx:x}; })};
+        return {c:hu.slice(i,i+L).map((u,z)=>(z&&u.sp?' ':'')+u.c+u.tail).join(''), s:x?'':syl[j].s, ws:((x?(hu[i].sp||syl[j].ws):syl[j].ws)||!!hu[i].gp)&&q>0, j:x?'':syl[j].j, hap:L>1&&!x, nx:x}; })};
     }
-    return {aligned:false, nh:n, ns:m, units:hu.map(x=>({c:x.c+x.tail, s:'', ws:false, j:''}))};
+    return {aligned:false, nh:n, ns:m, units:hu.map((x,q)=>({c:x.c+x.tail, s:'', ws:!!x.gp&&q>0, j:''}))};
   }
   // ---------- 教學生字: words the teacher wants to stand out, coloured wherever they occur
   let VOC={on:false,words:[],color:'#ff4d4d'};
