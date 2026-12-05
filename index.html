@@ -790,7 +790,7 @@ html.stuBoot.stuFail:not(:has(body.stu))::after{content:'載入失敗，請重�
     body.stu.q-on.player main{margin-right:386px} body.stu.q-on #stuTop{right:386px}
     body.stu:not(.list) #mini{top:86px;height:auto;bottom:calc(var(--bar) + 18px)}}
   @media(max-width:940px){ body.stu #stuQp{left:0;right:0;top:auto;bottom:var(--bar);width:auto;height:58vh;border-radius:20px 20px 0 0} }
-  body.stu .lyr > .u{cursor:pointer}
+  body.stu .lyr > .u[data-lk]{cursor:pointer}
   #ytUnmuteHint{position:fixed;left:50%;bottom:calc(var(--bar,0px) + 18px);transform:translateX(-50%);z-index:90;padding:9px 18px;border-radius:99px;background:rgba(0,0,0,.78);color:#fff;font-size:14px;pointer-events:none;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.4)}
   #stuHl{display:none}
   body.stu #stuHl{display:block;position:fixed;z-index:49;pointer-events:none;border-radius:14px;border:2px solid rgba(255,190,160,.98);background:rgba(255,122,85,.13);
@@ -3733,7 +3733,8 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   const isRomU=c=>/\p{L}/u.test(c)&&!CJK.test(c)&&!KANA.test(c);
   function lineHTML(l){
     const units=l.units.map(u=>{ const inner=`<span class="uh">${esc(u.c)}</span>${l.aligned?`<span class="ur">${isRomU(u.c)?'&nbsp;':esc(dotless(u.s))||'&nbsp;'}</span>`:''}`;
-      return `<span class="u${u.ws?' ws':''}${u.gp?' gp':''}${u.j?' jn':''}${u.voc?' voc':''}"><span class="layer base">${inner}</span><span class="layer fill" aria-hidden="true">${inner}</span></span>`; }).join('');
+      const rw=l.aligned&&isRomU(u.c)&&!u.nx, lk=rw||/\p{Script=Han}/u.test(u.c);
+      return `<span class="u${u.ws?' ws':''}${u.gp?' gp':''}${u.j?' jn':''}${u.voc?' voc':''}"${rw?' data-rw="1"':''}${lk?' data-lk="1"':''}><span class="layer base">${inner}</span><span class="layer fill" aria-hidden="true">${inner}</span></span>`; }).join('');
     const rom=(!l.aligned&&!l.nor&&l.r&&!l.units.every(u=>isRomU(u.c)))?`<span class="romwrap"><span class="romline"><span class="base">${esc(dotless(l.r))}</span><span class="fill" aria-hidden="true">${esc(dotless(l.r))}</span></span></span>`:'';
     const hys=l.aligned?l.units.map((u,k)=>u.j&&!isRomU(u.c)?`<span class="hy${(u.voc&&l.units[k+1]&&l.units[k+1].voc)?' voc':''}" data-k="${k}">${u.j}</span>`:'').join(''):'';
     return `<span class="lyr${l.nor?' nor':''}">${units}${hys}</span>${rom}`;
@@ -5990,12 +5991,18 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
         tip.style.left=((l+r)/2)+'px'; tip.style.top=(t-PAD-12)+'px'; }
       raf=requestAnimationFrame(place); };
     const unitsOf=u=>{ const us=[...u.parentElement.children].filter(c=>c.classList.contains('u')); return {us,chars:us.map(c=>{ const h=c.querySelector('.base .uh'); return h?h.textContent:''; }),jn:us.map(c=>c.classList.contains('jn')),idx:us.indexOf(u)}; };
+    // 漢字那排裡的台羅：同一個詞（用連字號連起來的相鄰台羅音節）一起發光、一起查
+    const rwWord=(us,idx)=>{ let a=idx,b=idx; while(a>0&&us[a-1].classList.contains('jn')&&us[a-1].dataset.rw) a--; while(b<us.length-1&&us[b].classList.contains('jn')&&us[b+1].dataset.rw) b++;
+      const word=us.slice(a,b+1).map(c=>{ const h=c.querySelector('.base .uh'); return h?h.textContent:''; }).join('').replace(/^[^\p{L}]+|[^\p{L}\p{M}]+$/gu,'');
+      return {a,b,word}; };
     const noLk=()=>!window.__stuWord;
     $('stage').addEventListener('mouseover',e=>{
       if(noLk()){ clearLk(); return; }
       const u=e.target.closest('.lyr > .u'); if(!u){ clearLk(); return; }
-      const {us,chars,jn,idx}=unitsOf(u); if(!/\p{Script=Han}/u.test(chars[idx])){ clearLk(); return; }
-      const w=window.__stuWord(chars,idx,jn); const els=us.slice(w.a,w.b+1);
+      const {us,chars,jn,idx}=unitsOf(u); let w;
+      if(u.dataset.rw){ w=rwWord(us,idx); }
+      else { if(!/\p{Script=Han}/u.test(chars[idx])){ clearLk(); return; } w=window.__stuWord(chars,idx,jn); }
+      const els=us.slice(w.a,w.b+1);
       if(els.length===lkEls.length&&els.every((x,i)=>x===lkEls[i])) return;
       const first=!lkEls.length; cancelAnimationFrame(raf); lkEls=els;
       tip.textContent='查「'+w.word+'」';
@@ -6006,6 +6013,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     $('stage').addEventListener('click',e=>{
       if(noLk()) return;
       const u=e.target.closest('.lyr > .u'); if(!u||!window.__stuLook) return;
+      if(u.dataset.rw){ const {us,idx}=unitsOf(u); window.__stuLookR(rwWord(us,idx).word); return; }
       const {chars,jn,idx}=unitsOf(u); window.__stuLook(chars,idx,jn); });
     // 連點兩下 MV 畫面（歌詞字除外）：螢幕左半邊倒退 10 秒、右半邊快轉 10 秒
     (function(){
@@ -6199,6 +6207,10 @@ window.addEventListener('storage',e=>{if(e.key===NBK)nbPaint()});
       window.__stuClearLk&&window.__stuClearLk(); window.__stuQclose&&window.__stuQclose(); open(true);
       try{ await dxLoad(); }catch(e){}
       const w=window.__stuWord(chars,idx,jn||[]); mq.value=w.word; mlim=30; draw(); };
+    window.__stuLookR=async word=>{ if(!word) return;
+      window.__stuClearLk&&window.__stuClearLk(); window.__stuQclose&&window.__stuQclose(); open(true);
+      try{ await dxLoad(); }catch(e){}
+      mq.value=word; mlim=30; draw(); };
     setTimeout(()=>{ try{ dxLoad(); }catch(e){} },3000);
     fab.addEventListener('click',()=>{ window.__stuQclose&&window.__stuQclose(); open(true); }); G('mclose').addEventListener('click',()=>open(false));
     mq.addEventListener('input',()=>{ mlim=30; draw(); });
