@@ -3729,10 +3729,12 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     lastMark=''; markList(); edTitle(); drawTL(); });
 
   // ---------- KTV stage
+  // 歌詞本身已經是羅馬拼音（沒有漢字／假名）的詞，底下不再重複顯示拼音
+  const isRomU=c=>/\p{L}/u.test(c)&&!CJK.test(c)&&!KANA.test(c);
   function lineHTML(l){
-    const units=l.units.map(u=>{ const inner=`<span class="uh">${esc(u.c)}</span>${l.aligned?`<span class="ur">${esc(dotless(u.s))||'&nbsp;'}</span>`:''}`;
+    const units=l.units.map(u=>{ const inner=`<span class="uh">${esc(u.c)}</span>${l.aligned?`<span class="ur">${isRomU(u.c)?'&nbsp;':esc(dotless(u.s))||'&nbsp;'}</span>`:''}`;
       return `<span class="u${u.ws?' ws':''}${u.gp?' gp':''}${u.j?' jn':''}${u.voc?' voc':''}"><span class="layer base">${inner}</span><span class="layer fill" aria-hidden="true">${inner}</span></span>`; }).join('');
-    const rom=(!l.aligned&&!l.nor&&l.r)?`<span class="romwrap"><span class="romline"><span class="base">${esc(dotless(l.r))}</span><span class="fill" aria-hidden="true">${esc(dotless(l.r))}</span></span></span>`:'';
+    const rom=(!l.aligned&&!l.nor&&l.r&&!l.units.every(u=>isRomU(u.c)))?`<span class="romwrap"><span class="romline"><span class="base">${esc(dotless(l.r))}</span><span class="fill" aria-hidden="true">${esc(dotless(l.r))}</span></span></span>`:'';
     const hys=l.aligned?l.units.map((u,k)=>u.j?`<span class="hy${(u.voc&&l.units[k+1]&&l.units[k+1].voc)?' voc':''}" data-k="${k}">${u.j}</span>`:'').join(''):'';
     return `<span class="lyr${l.nor?' nor':''}">${units}${hys}</span>${rom}`;
   }
