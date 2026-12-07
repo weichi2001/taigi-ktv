@@ -3061,13 +3061,16 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
 毋愛=mài
 今仔=kiā
 下昏=ing
-拍無=phàng`;
+下昏暗=ing-àm
+拍無去=phàng-kìnn`;
   let HAP=[]; // {h, forms:[toneless]}
   const bare=s=>s.normalize('NFD').toLowerCase().replace(/[̀-ͯ]/g,'').replace(/[^a-z]/g,'');
   function loadHap(text){
     HAP=String(text||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(x=>{ const m=x.split(/[=＝]/); if(m.length<2) return null;
-      const h=[...m[0].trim()].filter(c=>CJK.test(c)).join(''); const forms=m[1].split(/[,，、\s]+/).map(bare).filter(Boolean);
-      return (h.length>=2)?{h,forms}:null; }).filter(Boolean);
+      // each form is a list of syllables: 拍無=phàng (2 字 → 1 音), 拍無去=phàng-kìnn (3 字 → 2 音)
+      const h=[...m[0].trim()].filter(c=>CJK.test(c)).join('');
+      const forms=m[1].split(/[,，、]+/).map(f=>f.trim().split(/[-\u2010\u2011\s]+/).map(bare).filter(Boolean)).filter(f=>f.length);
+      return ([...h].length>=2&&forms.length)?{h,forms}:null; }).filter(Boolean);
   }
   // a romaji row written as just "x" means: show this line as it is, no 台羅, no 字音對照
   const XMARK=/^[xX\u00d7\u2715\uff58\uff38]$/;
@@ -3127,13 +3130,20 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
         if(i<n){ const c=cost[i][j]+(hu[i].rom&&bare(hu[i].c)!==bare(syl[j].s)?1:0); if(c<cost[i+1][j+1]){ cost[i+1][j+1]=c; from[i+1][j+1]=[i,j,1]; } }
         for(const hp of HAP){ const L=[...hp.h].length; if(i+L>n) continue;
           if(hu.slice(i,i+L).map(x=>x.c).join('')!==hp.h) continue;
-          const ok=hp.forms.includes(bare(syl[j].s)); const c=cost[i][j]+(ok?0:5);
-          if(c<cost[i+L][j+1]){ cost[i+L][j+1]=c; from[i+L][j+1]=[i,j,L]; } } }
+          // several characters sung as several syllables (拍無去 = phàng-kìnn): must match exactly
+          for(const f of hp.forms){ const K=f.length; if(K<2||j+K>m) continue;
+            let ok=true; for(let q=0;q<K;q++){ if(bare(syl[j+q].s)!==f[q]){ ok=false; break; } }
+            if(ok&&cost[i][j]<cost[i+L][j+K]){ cost[i+L][j+K]=cost[i][j]; from[i+L][j+K]=[i,j,L,K]; } }
+          // several characters sung as one syllable (拍無 = phàng); a longer block wins a tie
+          const one=hp.forms.filter(f=>f.length===1); if(!one.length) continue;
+          const ok=one.some(f=>f[0]===bare(syl[j].s)); const c=cost[i][j]+(ok?0.01:5);
+          if(c<cost[i+L][j+1]){ cost[i+L][j+1]=c; from[i+L][j+1]=[i,j,L,1]; } } }
       if(cost[n][m]<INF){ path=[]; let i=n,j=m; while(i>0){ const f=from[i][j]; path.unshift(f); i=f[0]; j=f[1]; } }
     }
     if(path){
-      return {aligned:true, nh:n, ns:m, units:path.map(([i,j,L],q)=>{ const x=XMARK.test(syl[j].s);
-        return {c:hu.slice(i,i+L).map((u,z)=>(z&&u.sp?' ':'')+u.c+u.tail).join(''), s:x?'':syl[j].s, ws:(x?(hu[i].sp||syl[j].ws):syl[j].ws)&&q>0, gp:!!hu[i].gp&&q>0, j:x?'':syl[j].j, hap:L>1&&!x, nx:x}; })};
+      return {aligned:true, nh:n, ns:m, units:path.map(([i,j,L,K],q)=>{ const x=XMARK.test(syl[j].s); K=K||1;
+        let sy=syl[j].s; for(let z=1;z<K;z++) sy+=(syl[j+z-1].j||'-')+syl[j+z].s;
+        return {c:hu.slice(i,i+L).map((u,z)=>(z&&u.sp?' ':'')+u.c+u.tail).join(''), s:x?'':sy, ws:(x?(hu[i].sp||syl[j].ws):syl[j].ws)&&q>0, gp:!!hu[i].gp&&q>0, j:x?'':syl[j+K-1].j, hap:(L>1||K>1)&&!x, nx:x}; })};
     }
     return {aligned:false, nh:n, ns:m, units:hu.map((x,q)=>({c:x.c+x.tail, s:'', ws:false, gp:!!x.gp&&q>0, j:''}))};
   }
