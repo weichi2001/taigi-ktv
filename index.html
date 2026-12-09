@@ -3744,7 +3744,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   const isRomU=c=>/\p{L}/u.test(c)&&!CJK.test(c)&&!KANA.test(c);
   function lineHTML(l){
     const units=l.units.map(u=>{ const inner=`<span class="uh">${esc(u.c)}</span>${l.aligned?`<span class="ur">${isRomU(u.c)?'&nbsp;':esc(dotless(u.s))||'&nbsp;'}</span>`:''}`;
-      const rw=l.aligned&&isRomU(u.c)&&!u.nx, lk=rw||/\p{Script=Han}/u.test(u.c);
+      const rw=l.aligned&&isRomU(u.c)&&!u.nx, lk=!l.nor&&!u.nx&&(rw||/\p{Script=Han}/u.test(u.c));   // 整句寫 x 的華語／外語句不能查
       return `<span class="u${u.ws?' ws':''}${u.gp?' gp':''}${u.j?' jn':''}${u.voc?' voc':''}"${rw?' data-rw="1"':''}${lk?' data-lk="1"':''}><span class="layer base">${inner}</span><span class="layer fill" aria-hidden="true">${inner}</span></span>`; }).join('');
     const rom=(!l.aligned&&!l.nor&&l.r&&!l.units.every(u=>isRomU(u.c)))?`<span class="romwrap"><span class="romline"><span class="base">${esc(dotless(l.r))}</span><span class="fill" aria-hidden="true">${esc(dotless(l.r))}</span></span></span>`:'';
     const hys=l.aligned?l.units.map((u,k)=>u.j&&!isRomU(u.c)?`<span class="hy${(u.voc&&l.units[k+1]&&l.units[k+1].voc)?' voc':''}" data-k="${k}">${u.j}</span>`:'').join(''):'';
@@ -6009,7 +6009,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     const noLk=()=>!window.__stuWord;
     $('stage').addEventListener('mouseover',e=>{
       if(noLk()){ clearLk(); return; }
-      const u=e.target.closest('.lyr > .u'); if(!u){ clearLk(); return; }
+      const u=e.target.closest('.lyr > .u'); if(!u||!u.dataset.lk){ clearLk(); return; }
       const {us,chars,jn,idx}=unitsOf(u); let w;
       if(u.dataset.rw){ w=rwWord(us,idx); }
       else { if(!/\p{Script=Han}/u.test(chars[idx])){ clearLk(); return; } w=window.__stuWord(chars,idx,jn); }
@@ -6023,7 +6023,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     let lkTimer=0;
     $('stage').addEventListener('click',e=>{
       if(noLk()) return;
-      const u=e.target.closest('.lyr > .u'); if(!u||!window.__stuLook) return;
+      const u=e.target.closest('.lyr > .u'); if(!u||!u.dataset.lk||!window.__stuLook) return;
       if(u.dataset.rw){ const {us,idx}=unitsOf(u); window.__stuLookR(rwWord(us,idx).word); return; }
       const {chars,jn,idx}=unitsOf(u); window.__stuLook(chars,idx,jn); });
     // 連點兩下 MV 畫面（歌詞字除外）：螢幕左半邊倒退 10 秒、右半邊快轉 10 秒
