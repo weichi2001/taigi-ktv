@@ -3144,9 +3144,12 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       if(cost[n][m]<INF){ path=[]; let i=n,j=m; while(i>0){ const f=from[i][j]; path.unshift(f); i=f[0]; j=f[1]; } }
     }
     if(path){
-      return {aligned:true, nh:n, ns:m, units:path.map(([i,j,L,K],q)=>{ const x=XMARK.test(syl[j].s); K=K||1;
+      // a stretch covered by one "x" (華語 or a foreign phrase) is still sung word by word: one unit per
+      // 漢字 / per word, each with no 台羅 under it, so it fills and is timed like the rest of the line
+      return {aligned:true, nh:n, ns:m, units:path.flatMap(([i,j,L,K],q)=>{ const x=XMARK.test(syl[j].s); K=K||1;
+        if(x) return hu.slice(i,i+L).map((u,z)=>({c:u.c+u.tail, s:'', ws:(z?!!u.sp:(hu[i].sp||syl[j].ws))&&(q>0||z>0), gp:!!u.gp&&(q>0||z>0), j:'', hap:false, nx:true}));
         let sy=syl[j].s; for(let z=1;z<K;z++) sy+=(syl[j+z-1].j||'-')+syl[j+z].s;
-        return {c:hu.slice(i,i+L).map((u,z)=>(z&&u.sp?' ':'')+u.c+u.tail).join(''), s:x?'':sy, ws:(x?(hu[i].sp||syl[j].ws):syl[j].ws)&&q>0, gp:!!hu[i].gp&&q>0, j:x?'':syl[j+K-1].j, hap:(L>1||K>1)&&!x, nx:x}; })};
+        return [{c:hu.slice(i,i+L).map((u,z)=>(z&&u.sp?' ':'')+u.c+u.tail).join(''), s:sy, ws:syl[j].ws&&q>0, gp:!!hu[i].gp&&q>0, j:syl[j+K-1].j, hap:L>1||K>1, nx:false}]; })};
     }
     return {aligned:false, nh:n, ns:m, units:hu.map((x,q)=>({c:x.c+x.tail, s:'', ws:false, gp:!!x.gp&&q>0, j:''}))};
   }
