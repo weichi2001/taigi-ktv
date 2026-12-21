@@ -45,7 +45,8 @@ html.stuBoot.stuFail:not(:has(body.stu))::after{content:'載入失敗，請重�
   label.file:hover{border-color:var(--accent)}
   input[type=file]{display:none}
   textarea{width:100%;min-height:180px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:14px/1.6 "Huninn","TaiLo",sans-serif;resize:vertical}
-  input.txt{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font:inherit;font-size:14px}
+  #songTitle{resize:none;overflow:hidden;line-height:1.35;min-height:0;margin:0;display:block}
+  input.txt,textarea#songTitle{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font:inherit;font-size:14px}
   .hint{font-size:12.5px;color:var(--muted);line-height:1.65;margin:8px 0 0}
   .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
   button,select{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--btn);color:var(--ink);border-radius:9px;padding:7px 12px;cursor:pointer}
@@ -83,7 +84,7 @@ html.stuBoot.stuFail:not(:has(body.stu))::after{content:'載入失敗，請重�
     background:radial-gradient(120% 90% at 20% 10%,#22305e 0%,#0b0d1a 60%);overflow:hidden}
   #stage:fullscreen{aspect-ratio:auto;height:100vh;padding:4% 5% 6%}
   #stageTitle{position:absolute;top:6%;left:5%;right:5%;font-weight:400;transition:opacity .4s}
-  #stageTitle .s{font-size:var(--tsize,48px);text-shadow:var(--ol)}
+  #stageTitle .s{font-size:var(--tsize,48px);text-shadow:var(--ol);white-space:pre-line;line-height:1.15}
   #stageTitle .a{font-size:calc(var(--tsize,48px)*.42);opacity:.8;font-weight:500;margin-top:.3em}
   #countdown{display:flex;gap:10px;height:18px;margin-bottom:8px}
   #countdown i{width:16px;height:16px;border-radius:50%;background:var(--ktv-fill);box-shadow:0 0 12px var(--ktv-fill);display:block}
@@ -939,7 +940,7 @@ html.noanim #lockScr,html.noanim #lockScr .lk-ui,html.noanim #lockScr .lk-ln{tra
       <div class="step">STEP 2</div>
       <h2>貼上歌詞</h2>
       <div class="row" style="margin-top:0">
-        <input class="txt" id="songTitle" placeholder="歌名" style="flex:1;min-width:120px">
+        <textarea class="txt" id="songTitle" rows="1" placeholder="歌名（Shift + Enter 換行）" style="flex:1;min-width:120px"></textarea>
         <input class="txt" id="songArtist" placeholder="演唱者" style="width:120px">
       </div>
       <div class="row" style="margin-top:8px;margin-bottom:0;align-items:center;gap:8px">
@@ -3292,13 +3293,13 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       else { const nx=raw[i+1]; if(nx&&!CJK.test(nx)&&!XMARK.test(nx)){ out.push([s,nx]); i++; } else out.push([s,'']); } }
     return out;
   }
-  $('expOpen').onclick=()=>{ $('expModal').style.display='flex'; $('expVox').value=voxMode; $('expYtNote').style.display=ytp?'block':'none'; $('expBtn').style.display=ytp?'none':''; $('expLive').parentElement.style.display=ytp?'none':''; ['expRes','expVq','expAq'].forEach(id=>$(id).parentElement.style.display=ytp?'none':''); $('expStatus').textContent=''; $('expTitleName').textContent=($('songTitle').value||'')+(lastFile?('　'+lastFile.name):''); };
+  $('expOpen').onclick=()=>{ $('expModal').style.display='flex'; $('expVox').value=voxMode; $('expYtNote').style.display=ytp?'block':'none'; $('expBtn').style.display=ytp?'none':''; $('expLive').parentElement.style.display=ytp?'none':''; ['expRes','expVq','expAq'].forEach(id=>$(id).parentElement.style.display=ytp?'none':''); $('expStatus').textContent=''; $('expTitleName').textContent=(titleOne()||'')+(lastFile?('　'+lastFile.name):''); };
   $('expClose').onclick=()=>{ if(exporting){ $('expStatus').textContent='匯出中，要停的話先按「取消」'; return; } $('expModal').style.display='none'; };
   $('expModal').addEventListener('click',e=>{ if(e.target===$('expModal')&&!exporting) $('expModal').style.display='none'; });
   $('vocOn').addEventListener('change',()=>{ $('vocBody').style.display=$('vocOn').checked?'block':'none'; refreshVocab(); });
   $('vocQuick').addEventListener('change',()=>{ $('vocOn').checked=$('vocQuick').checked; $('vocBody').style.display=$('vocOn').checked?'block':'none'; refreshVocab(); });
   $('vocIn').addEventListener('input',refreshVocab); $('vocColor').addEventListener('input',refreshVocab);
-  $('lyrSearch').onclick=()=>{ const q=($('songTitle').value||'').trim();
+  $('lyrSearch').onclick=()=>{ const q=(titleOne()||'').trim();
     const u='https://taigilyrics.kiantiong.com/'+(q?('?kind=meta&q='+encodeURIComponent(q)+'&per_page=30'):'');
     window.open(u,'_blank','noopener'); };
   $('parseBtn').onclick=()=>{
@@ -3348,6 +3349,10 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   $('duoRec').addEventListener('click',e=>{ const b=e.target.closest('button[data-w]'); if(!b) return; const w=+b.dataset.w; if(w===recWho) return;
     if(rec) stopRec(''); recWho=w; firstUntimed(); renderRec(); paintDuoRec(); setTimeout(parkFocus,0); });
   ['songTitle','songArtist'].forEach(id=>$(id).addEventListener('input',()=>{updateTitle();save();}));
+  // 歌名可以分行：Shift + Enter 換行，單按 Enter 不換行；框的高度跟著行數長
+  $('songTitle').addEventListener('focus',()=>fitTitleBox());
+  try{ new ResizeObserver(()=>fitTitleBox()).observe($('songTitle')); }catch(e){}
+  $('songTitle').addEventListener('keydown',e=>{ if((e.key==='Enter')&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229) e.preventDefault(); });
   $('songArtist').addEventListener('input',()=>{ renderDuo(); rebuild(); renderList(); renderRec(); });
 
   // ---------- storage
@@ -3528,9 +3533,10 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       // the API replaces the host element with the iframe and keeps the id
       const host=$('ytHost'); if(!host) throw new Error('舞台元素不見了');
       let origin; try{ if(location.protocol.startsWith('http')) origin=location.origin; }catch(e){}
-      const vars={autoplay:(STU&&window.__stuPlayReq?1:0),controls:0,disablekb:1,fs:0,iv_load_policy:3,modestbranding:1,playsinline:1,rel:0,enablejsapi:1}; if(origin) vars.origin=origin;
+      const vars={autoplay:(STU&&window.__stuPlayReq?1:0),controls:0,disablekb:1,fs:0,iv_load_policy:3,cc_load_policy:0,modestbranding:1,playsinline:1,rel:0,enablejsapi:1}; if(origin) vars.origin=origin;
       mine.player=new Y.Player(host,{videoId:id,width:'100%',height:'100%',playerVars:vars,host:'https://www.youtube-nocookie.com',
-        events:{ onReady:()=>{ if(mine.dead) return; mine.onReady(); ytMsg('YouTube 已就緒（只能在網頁裡播放，無法匯出）'); applyCrop(); },
+        events:{ onApiChange:()=>{ noCC(mine.player); },
+                 onReady:()=>{ if(mine.dead) return; noCC(mine.player); mine.onReady(); ytMsg('YouTube 已就緒（只能在網頁裡播放，無法匯出）'); applyCrop(); },
                  onStateChange:e=>{ const m=window.__ytCur; if(m&&!m.dead) m.onState(e.data); },
                  onPlaybackRateChange:e=>{ const m=window.__ytCur; if(m&&!m.dead){ m._rate=e.data||1; } },
                  onError:e=>{ const m=window.__ytCur; if(!m||m.dead) return; const c=e&&e.data; ytMsg(YT_ERR[c]||('YouTube 播放器錯誤（'+c+'）'),true); } }});
@@ -3538,6 +3544,8 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       applyCrop();
     }catch(err){ if(!mine.dead) ytMsg((err&&err.message)||'YouTube 載入失敗',true); }
   }
+  // 影片本身的 CC 字幕一律關掉，畫面上只留我們自己的歌詞
+  function noCC(pl){ if(!pl) return; ['captions','cc'].forEach(m=>{ try{ pl.unloadModule&&pl.unloadModule(m); }catch(e){} }); try{ pl.setOption&&pl.setOption('captions','track',{}); }catch(e){} }
   function clearYT(silent){
     if(!ytp) return;
     const old=ytp; ytp=null; ytId=null; old.destroy();
@@ -3825,8 +3833,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       return `<span class="u${u.ws?' ws':''}${u.gp?' gp':''}${u.j?' jn':''}${u.voc?' voc':''}"${rw?' data-rw="1"':''}${lk?' data-lk="1"':''}><span class="layer base">${inner}</span><span class="layer fill" aria-hidden="true">${inner}</span></span>`; }).join('');
     const rom=(!l.aligned&&!l.nor&&l.r&&!l.units.every(u=>isRomU(u.c)))?`<span class="romwrap"><span class="romline"><span class="base">${esc(dotless(l.r))}</span><span class="fill" aria-hidden="true">${esc(dotless(l.r))}</span></span></span>`:'';
     const hys=l.aligned?l.units.map((u,k)=>u.j&&!isRomU(u.c)?`<span class="hy${(u.voc&&l.units[k+1]&&l.units[k+1].voc)?' voc':''}" data-k="${k}">${u.j}</span>`:'').join(''):'';
-    const who=isDuet()?`<span class="who" style="--wc:${whoColor(lineWho(l))};background:${whoBg(lineWho(l))}">${esc(whoName(lineWho(l)))}</span>`:'';
-    return `<span class="lyr${l.nor?' nor':''}">${who}${units}${hys}</span>${rom}`;
+    return `<span class="lyr${l.nor?' nor':''}">${units}${hys}</span>${rom}`;
   }
   const slots=[$('slotA'),$('slotB')], slotIdx=[undefined,undefined];
   let hyDirty=true;
@@ -3892,7 +3899,9 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     markList(); tlPlayhead();
   }
   function loop(){ render(); requestAnimationFrame(loop); }
-  function updateTitle(){ $('stageTitle').innerHTML=`<div class="s">${esc($('songTitle').value)}</div><div class="a">${esc($('songArtist').value)}</div>`; }
+  function titleOne(){ return String($('songTitle').value||'').replace(/\s*\n\s*/g,' ').trim(); }
+  function fitTitleBox(){ const t=$('songTitle'); if(!t.offsetParent) return; t.style.height='auto'; t.style.height=t.scrollHeight+2+'px'; }
+  function updateTitle(){ fitTitleBox(); $('stageTitle').innerHTML=`<div class="s">${esc($('songTitle').value)}</div><div class="a">${esc($('songArtist').value)}</div>`; }
   function outline(px,c){ const a=[]; for(let i=0;i<16;i++){ const g=i/16*Math.PI*2; a.push(`${(Math.cos(g)*px).toFixed(1)}px ${(Math.sin(g)*px).toFixed(1)}px 0 ${c}`);} a.push(`0 0 ${px*2}px rgba(0,0,0,.5)`); return a.join(','); }
   // The canvas export uses  fontPx = fsize * exportHeight/530 .  The stage is 16:9, so the same
   // ratio against the stage's own width keeps what you see identical to what you get, at any
@@ -3946,7 +3955,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   function primeInst(){ if(!instFile||!instEl.paused) return; try{ instSeek(true); const p=instEl.play(); if(p&&p.catch) p.catch(()=>{}); }catch(e){} }
   // 鎖定畫面／切到別的 app 時的播放控制（有自己音檔的歌可以繼續播）
   (function(){ const ms=navigator.mediaSession; if(!ms) return;
-    const meta=()=>{ try{ ms.metadata=new MediaMetadata({title:$('songTitle').value||'台語歌廳',artist:$('songArtist').value||'',album:'台語歌廳'}); }catch(e){} };
+    const meta=()=>{ try{ ms.metadata=new MediaMetadata({title:titleOne()||'台語歌廳',artist:$('songArtist').value||'',album:'台語歌廳'}); }catch(e){} };
     audio.addEventListener('play',()=>{ meta(); ms.playbackState='playing'; }); audio.addEventListener('pause',()=>{ ms.playbackState='paused'; });
     const set=(a,f)=>{ try{ ms.setActionHandler(a,f); }catch(e){} };
     set('play',()=>{ audio.play().catch(()=>{}); }); set('pause',()=>{ audio.pause(); });
@@ -4338,7 +4347,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   const PLS='taigi-ktv-projects';
   let pdb=null, puid=null, pcoll=null, projects=[], curPid=null, unsubP=null;
   const pstat=m=>$('projStatus').textContent=m;
-  function projName(){ return ($('songTitle').value||'未命名')+($('songArtist').value?' — '+$('songArtist').value:''); }
+  function projName(){ return (titleOne()||'未命名')+($('songArtist').value?' — '+$('songArtist').value:''); }
   function renderProjSel(){
     const sel=$('projSel'); const opts=['<option value="">（選一個開啟）</option>'].concat(projects.map(p=>`<option value="${esc(p.id)}">${esc(p.name||'未命名')}</option>`));
     sel.innerHTML=opts.join(''); sel.value=curPid&&projects.some(p=>p.id===curPid)?curPid:'';
@@ -4366,7 +4375,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   const FS_OK=typeof window.showSaveFilePicker==='function';
   const PTYPES=[{description:'台語歌廳專案',accept:{'application/json':['.json']}}];
   const projBody=()=>({...dataObj(),name:projName(),updated:Date.now(),audio:lastFile?{name:lastFile.name,size:lastFile.size}:null});
-  const suggestName=()=>(($('songTitle').value||'未命名').replace(/[\\/:*?"<>|]/g,'_'))+'.ktv.json';
+  const suggestName=()=>((titleOne()||'未命名').replace(/[\\/:*?"<>|]/g,'_'))+'.ktv.json';
   async function writeHandle(h){ const w=await h.createWritable(); await w.write(JSON.stringify(projBody())); await w.close(); }
   async function saveProj(asNew){
     if(!lines.length){ pstat('還沒有歌詞，沒有東西可以存'); return; }
@@ -4448,7 +4457,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
         g.font=`${rs}px Huninn`; const romW=(!l.aligned&&!l.nor&&showR&&l.r)?g.measureText(dotless(l.r)).width:0;
         return {us,w:Math.max(x,romW),romW,hs,rs,h:hs*1.18+(showR?rs*1.35:0)}; };
       L=build();
-      const tag=()=>{ if(!duo){ L.tag=null; return; } const fs=hs*.34; g.font=`bold ${fs}px Huninn`; const nm=whoName(lineWho(l)); const tw=g.measureText(nm).width+fs*1.24, gap=hs*.22;
+      const tag=()=>{ L.tag=null; return; /* 字幕只用顏色分歌手，不寫名字 */ const fs=hs*.34; g.font=`bold ${fs}px Huninn`; const nm=whoName(lineWho(l)); const tw=g.measureText(nm).width+fs*1.24, gap=hs*.22;
         L.tag={nm,fs,w:tw,gap}; L.us.forEach(o=>{ o.x+=tw+gap; }); L.w+=tw+gap; };
       tag(); if(L.w>W*.91){ const f=W*.91/L.w; hs*=f; rs*=f; L=build(); tag(); }
       return cache[i]=L;
@@ -4489,7 +4498,8 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       if(!painted){ g.fillStyle=bg; g.fillRect(0,0,W,H); }
       const S=stageState(t);
       if(S.title){ g.textAlign='left'; g.textBaseline='top'; const ts=HS*.9;
-        text($('songTitle').value,W*.05,H*.06,ts,'#fff',Math.max(3,ts/7)); g.globalAlpha=.8; text($('songArtist').value,W*.05,H*.06+ts*1.35,ts*.42,'#fff',Math.max(2,ts/16)); g.globalAlpha=1; }
+        const tl=String($('songTitle').value||'').split('\n'); tl.forEach((x,n)=>text(x,W*.05,H*.06+n*ts*1.15,ts,'#fff',Math.max(3,ts/7)));
+        g.globalAlpha=.8; text($('songArtist').value,W*.05,H*.06+(tl.length-1)*ts*1.15+ts*1.35,ts*.42,'#fff',Math.max(2,ts/16)); g.globalAlpha=1; }
       // fixed rows: a line never moves because the other row emptied or holds a shorter line
       const LH=HS*1.18+(showR?HS*RR*1.35:0);
       const yB=BOT-LH, yA=yB-LH-HS*.15;
@@ -4559,7 +4569,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     $('expFill').style.width='100%';
     const blob=new Blob(chunks,{type:mime.split(';')[0]});
     es(`錄好了（${(blob.size/1048576).toFixed(1)} MB），請在跳出的視窗確認下載`);
-    try{ await dl.save({filename:($('songTitle').value||'KTV')+'.'+ext,data:blob}); es('影片已下載'+(ext==='webm'?'（這個瀏覽器只能錄成 WebM 格式）':'')); }
+    try{ await dl.save({filename:(titleOne()||'KTV')+'.'+ext,data:blob}); es('影片已下載'+(ext==='webm'?'（這個瀏覽器只能錄成 WebM 格式）':'')); }
     catch(e){ es(dlErr(e)); }
   }
 
@@ -4855,7 +4865,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       diag('  完成：'+secs+' 秒・'+how+'・聲音 '+(acodec==='aac'?'AAC':'Opus')+'・'+(blob.size/1048576).toFixed(1)+'MB');
       const dropped=(H!==H0)?('　※這台電腦編不動 '+H0+'p，自動用 '+H+'p 完成'):'';
       es(`完成！花了 ${secs} 秒（${(blob.size/1048576).toFixed(1)} MB），請在跳出的視窗確認下載`);
-      try{ await dl.save({filename:($('songTitle').value||'KTV')+'.mp4',data:blob}); es(`${OFFLINE?'影片已存到「下載」資料夾':'影片已下載'}（花了 ${secs} 秒・${H}p・${how}・聲音 ${acodec==='aac'?'AAC':'Opus'}）`+dropped+(acodec==='aac'?'':'　※這台電腦的 AAC 編碼器不能用，聲音存成 Opus，QuickTime 可能播不出聲音，用 Chrome、VLC 或 PotPlayer 播沒問題')); }catch(e){ es(dlErr(e)); }
+      try{ await dl.save({filename:(titleOne()||'KTV')+'.mp4',data:blob}); es(`${OFFLINE?'影片已存到「下載」資料夾':'影片已下載'}（花了 ${secs} 秒・${H}p・${how}・聲音 ${acodec==='aac'?'AAC':'Opus'}）`+dropped+(acodec==='aac'?'':'　※這台電腦的 AAC 編碼器不能用，聲音存成 Opus，QuickTime 可能播不出聲音，用 Chrome、VLC 或 PotPlayer 播沒問題')); }catch(e){ es(dlErr(e)); }
     }catch(e){ try{ venc.state!=='closed'&&venc.close(); }catch(e2){} try{ aenc.state!=='closed'&&aenc.close(); }catch(e2){}
       diag('  失敗：中斷：'+emsg(e)); failEnc=!!(e&&e.enc);
       if(failEnc&&/^avc1\.64/.test(lastCodec)&&!avoidHigh){ avoidHigh=true; diag('  下一輪改用較單純的編碼規格'); }
@@ -5209,7 +5219,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       if(shotURL){ try{ const im=new Image(); im.onload=()=>{ const lc=$('expLive'); lc.getContext('2d').drawImage(im,0,0,lc.width,lc.height); }; im.src=shotURL; $('expLiveCap').textContent='完成・成品畫面取樣（第 '+fmtShort(shotAt/FPS)+' 秒）'; }catch(e){} }
       try{ const m=/^avc1\.(6400|4d00|42E0)/.exec(vconf.codec); if(m) localStorage.setItem('taigi-ktv-vprof',m[1]); }catch(e){}
       es(`完成！花了 ${secs} 秒（${(blob.size/1048576).toFixed(1)} MB），請在跳出的視窗確認下載`);
-      try{ await dl.save({filename:($('songTitle').value||'KTV')+'.mp4',data:blob}); es(`${OFFLINE?'影片已存到「下載」資料夾':'影片已下載'}（${secs} 秒・${H}p・${how}・聲音 ${plan.kind==='pass'?'原始 AAC':(plan.codec||'').toUpperCase()}）`+(H!==H0?'　※這台電腦編不動 '+H0+'p，自動用 '+H+'p 完成':'')); }
+      try{ await dl.save({filename:(titleOne()||'KTV')+'.mp4',data:blob}); es(`${OFFLINE?'影片已存到「下載」資料夾':'影片已下載'}（${secs} 秒・${H}p・${how}・聲音 ${plan.kind==='pass'?'原始 AAC':(plan.codec||'').toUpperCase()}）`+(H!==H0?'　※這台電腦編不動 '+H0+'p，自動用 '+H+'p 完成':'')); }
       catch(e){ es(dlErr(e)); }
       cleanup(); if(viaPlayer){ audio.muted=!!musicFile; audio.volume=+$('vol').value/100; }
       return true;
@@ -5286,7 +5296,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       exporting=false; recYT=null; expCancel=null; $('expModal').style.display='flex';
       const blob=new Blob(chunks,{type:mime}); const secs=Math.round((performance.now()-t0)/1000);
       if(!blob.size){ es('沒有錄到內容'); return; }
-      try{ if(dl) await dl.save({filename:($('songTitle').value||'KTV')+'.'+ext,data:blob}); else { const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=($('songTitle').value||'KTV')+'.'+ext; a.click(); }
+      try{ if(dl) await dl.save({filename:(titleOne()||'KTV')+'.'+ext,data:blob}); else { const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=(titleOne()||'KTV')+'.'+ext; a.click(); }
         es(`${why}，影片已下載（錄了 ${secs} 秒・${ext.toUpperCase()}・${Math.round(blob.size/1048576)} MB）`+(ext==='webm'?'　※這個瀏覽器只能錄成 WebM，用 Chrome／VLC 都能播':'')); }
       catch(e){ es(dlErr(e)); }
     };
