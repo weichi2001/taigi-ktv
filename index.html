@@ -101,9 +101,11 @@ html.stuBoot.stuFail:not(:has(body.stu))::after{content:'載入失敗，請重�
   .slot.b{align-self:flex-end}
   .lyr{display:inline-flex;align-items:flex-end;flex-wrap:nowrap;white-space:nowrap}
   /* 對唱：每句前面一個小名牌，顏色和那位歌手的變色一樣 */
-  /* 對唱：一段的第一句，在歌詞開頭的左上方掛一個小名牌（一半疊在歌詞上，不佔歌詞的寬度） */
+  /* 對唱：一段的第一句，在歌詞開頭的左上方掛一個小名牌（左右一半跨在歌詞開頭上方，不碰到字，不佔歌詞的寬度）；
+     有倒數點時，點往上移到名牌上面 */
+  #countdown.up i{transform:translateY(calc(var(--hsize,56px)*-.44))}
   .lyr.hasWho{position:relative}
-  .lyr > .who{position:absolute;left:0;bottom:100%;transform:translateY(42%);z-index:3;padding:.1em .6em;border-radius:999px;white-space:nowrap;pointer-events:none;
+  .lyr > .who{position:absolute;left:0;bottom:100%;margin-bottom:calc(var(--hsize,56px)*.02);z-index:3;padding:.1em .6em;border-radius:999px;white-space:nowrap;pointer-events:none;
     font-size:calc(var(--hsize,56px)*.30);line-height:1.2;font-weight:700;color:#0b0d1a;background:var(--wc);box-shadow:0 1px 4px rgba(0,0,0,.5);letter-spacing:.04em}
   .duo-t{margin-top:8px} .duo-t .dl{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:700;margin-bottom:4px}
   .duo-t .dl i{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none} .duo-t textarea{min-height:120px;margin-top:0}
@@ -3911,7 +3913,9 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     $('timeLbl').textContent=fmtShort(t)+' / '+fmtShort(audio.duration);
     $('stageTitle').style.opacity=S.title?1:0;
     for(let k=0;k<2;k++){ if(S.want[k]==null) setSlot(k,null); else paint(setSlot(k,S.want[k]),S.want[k],t); }
-    $('countdown').innerHTML='<i></i>'.repeat(S.dots);
+    { const cd=$('countdown'); cd.innerHTML='<i></i>'.repeat(S.dots);
+      const sa=$('slotA'), hasW=!!(S.dots&&sa.querySelector('.lyr > .who')); cd.classList.toggle('up',hasW);
+      const fc=S.dots&&isDuet()?sa.style.getPropertyValue('--ktv-fill'):''; if(fc) cd.style.setProperty('--ktv-fill',fc); else cd.style.removeProperty('--ktv-fill'); }
     markList(); tlPlayhead();
   }
   function loop(){ render(); requestAnimationFrame(loop); }
@@ -4492,7 +4496,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
         text(dotless(l.r),x0,yR,L.rs,'#fff',sr); if(p>0){ g.save(); g.beginPath(); g.rect(x0-2,yTop,L.romW*p+2,L.h+L.hs); g.clip(); g.font=`${L.rs}px Huninn`; g.fillStyle=fill; g.fillText(dotless(l.r),x0,yR); g.restore(); } }
       const NSET=duo?nameSet():null;
       if(L.tag&&NSET.has(i)){ const T=L.tag, ph=T.fs*1.4, w=lineWho(l), rr=ph/2;
-        const lx=Math.max(W*.008,x0-T.w/2), py=yTop+L.hs*.10-ph*.58;   // 左上方，名牌一半疊在歌詞開頭
+        const lx=Math.max(W*.008,x0-T.w/2), py=yTop+L.hs*.08-ph;   // 左上方，左右一半跨在歌詞開頭，貼在字的上面不碰到字
         let bgc=whoColor(w); if(w<0){ bgc=g.createLinearGradient(lx,0,lx+T.w,0); bgc.addColorStop(0,whoColor(0)); bgc.addColorStop(1,whoColor(1)); }
         g.save(); g.beginPath(); g.moveTo(lx+rr,py); g.lineTo(lx+T.w-rr,py); g.arc(lx+T.w-rr,py+rr,rr,-Math.PI/2,Math.PI/2); g.lineTo(lx+rr,py+ph); g.arc(lx+rr,py+rr,rr,Math.PI/2,Math.PI*1.5); g.closePath();
         g.shadowColor='rgba(0,0,0,.45)'; g.shadowBlur=T.fs*.25; g.fillStyle=bgc; g.fill(); g.shadowBlur=0;
@@ -4522,7 +4526,9 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       const yB=BOT-LH, yA=yB-LH-HS*.15;
       if(S.want[0]!=null) drawLine(S.want[0],0,t,yA);
       if(S.want[1]!=null) drawLine(S.want[1],1,t,yB);
-      if(S.dots){ g.fillStyle=fill; g.shadowColor=fill; g.shadowBlur=HS*.25; const r=HS*.33, gap=HS*.3; for(let d=0;d<S.dots;d++){ g.beginPath(); g.arc(X0+r+d*(2*r+gap),yA-HS*.12-r,r,0,7); g.fill(); } g.shadowBlur=0; }
+      if(S.dots){ const i0=S.want[0]; let dc=fill, up=0;
+        if(duo&&i0!=null){ dc=whoColor(lineWho(lines[i0])); const L0=lay(i0); if(L0.tag&&nameSet().has(i0)) up=L0.tag.fs*1.4+HS*.06; }
+        g.fillStyle=dc; g.shadowColor=dc; g.shadowBlur=HS*.25; const r=HS*.33, gap=HS*.3; for(let d=0;d<S.dots;d++){ g.beginPath(); g.arc(X0+r+d*(2*r+gap),yA-HS*.12-r-up,r,0,7); g.fill(); } g.shadowBlur=0; }
     };
   }
   async function exportVideo(){
