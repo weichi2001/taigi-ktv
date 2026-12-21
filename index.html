@@ -99,6 +99,14 @@ html.stuBoot.stuFail:not(:has(body.stu))::after{content:'載入失敗，請重�
   .slot.a{align-self:flex-start}
   .slot.b{align-self:flex-end}
   .lyr{display:inline-flex;align-items:flex-end;flex-wrap:nowrap;white-space:nowrap}
+  /* 對唱：每句前面一個小名牌，顏色和那位歌手的變色一樣 */
+  .lyr > .who{align-self:flex-start;flex:none;margin:calc(var(--hsize,56px)*.30) calc(var(--hsize,56px)*.22) 0 0;padding:.14em .62em;border-radius:999px;
+    font-size:calc(var(--hsize,56px)*.34);line-height:1.15;font-weight:700;color:#0b0d1a;background:var(--wc);box-shadow:0 1px 4px rgba(0,0,0,.45);letter-spacing:.04em}
+  .duo-t{margin-top:8px} .duo-t .dl{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:700;margin-bottom:4px}
+  .duo-t .dl i{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none} .duo-t textarea{min-height:120px;margin-top:0}
+  #duoRec{display:none;align-items:center;gap:4px;font-size:13px;color:var(--muted)}
+  #duoRec button{padding:5px 10px;font-size:13px;border-radius:999px} #duoRec button.on{color:#0b0d1a;font-weight:700;border-color:transparent}
+  .li .tx .wtag{display:inline-block;font-size:11.5px;font-weight:700;color:#0b0d1a;border-radius:999px;padding:0 .5em;margin-right:6px;vertical-align:1px}
   .u{position:relative;display:inline-block;margin:0 calc(var(--hsize)*.008)}
   .u.ws{margin-left:calc(var(--hsize)*.10)}
   .u.gp{margin-left:calc(var(--hsize)*.34)}
@@ -938,7 +946,8 @@ html.noanim #lockScr,html.noanim #lockScr .lk-ui,html.noanim #lockScr .lk-ln{tra
         <button id="lyrSearch" title="到「臺語歌真正正字歌詞網」查這首歌的正字歌詞" style="display:inline-flex;align-items:center;gap:6px">查正字歌詞</button>
       </div>
       <textarea id="lyricsIn" style="margin-top:6px" placeholder="一行漢字、下一行台羅，依序貼上（可直接從 Word 複製）。&#10;華語或外語那幾句，下面那行寫一個 x 就好。"></textarea>
-      <p class="hint">一行漢字、一行台羅。字數和音節數對不上的句子會標紅。華語或外語的句子，下面那行寫一個 <b>x</b>。</p>
+      <div id="duoBox" style="display:none"></div>
+      <p class="hint">一行漢字、一行台羅。字數和音節數對不上的句子會標紅。華語或外語的句子，下面那行寫一個 <b>x</b>。演唱者用「、」隔開兩個以上的人，就會變成對唱：每個人各貼自己唱的段落，一起唱的貼在「合唱」。</p>
       <details id="hapBox" style="margin-top:10px"><summary style="cursor:pointer;font-size:14px;font-weight:700">合音表（幾個字唱成一個音）</summary>
         <p class="hint" style="margin-top:6px">一行一組：<b>漢字=台羅</b>，不同聲調用逗號列出。</p>
         <textarea id="hapIn" class="rom" style="min-height:110px"></textarea>
@@ -1042,6 +1051,7 @@ html.noanim #lockScr,html.noanim #lockScr .lk-ui,html.noanim #lockScr .lk-ln{tra
       <div class="bar">
         <button class="accent" id="recBtn">● 開始跟唱</button>
         <button id="undoBtn" disabled>退一字</button>
+        <span id="duoRec"></span>
         <span class="grow"></span>
         <label style="font-size:13px;color:var(--muted)">速度 <select id="rate"><option value="0.5">0.5×</option><option value="0.75" selected>0.75×</option><option value="0.9">0.9×</option><option value="1">1×</option></select></label>
       </div>
@@ -3188,6 +3198,22 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     return hits;
   }
   function refreshVocab(){ readVoc(); markVocab(); slotIdx[0]=slotIdx[1]=undefined; try{ renderList(); }catch(e){} save(); }
+  // ---------- 對唱: the 演唱者 field "A、B" makes a duet; every line belongs to one singer (who=0,1,…)
+  // or to 合唱 (who=-1). Songs with one singer never look at who, so old projects behave exactly as before.
+  const singers=()=>String($('songArtist').value||'').split(/[、，,／\/]+/).map(x=>x.trim()).filter(Boolean);
+  const isDuet=()=>singers().length>=2;
+  const lineWho=l=>(l&&typeof l.who==='number')?l.who:0;
+  const DUO_PAL=['#ff6fb1','#45c8ff','#6be38a','#ffd23f'];
+  function whoColor(w){
+    const base=$('fillColor').value.toLowerCase(), rest=DUO_PAL.filter(c=>c!==base), n=singers().length;
+    const sing=[base,...rest].slice(0,Math.max(1,n));
+    if(w<0) return sing.includes('#ffd23f')?(DUO_PAL.find(c=>!sing.includes(c))||'#ffd23f'):'#ffd23f';
+    return sing[w%sing.length]; }
+  const whoName=w=>w<0?'合唱':(singers()[w]||'');
+  const whoBg=w=>w<0?`linear-gradient(90deg,${whoColor(0)},${whoColor(1)})`:whoColor(w);
+  const duoTracks=()=>isDuet()?[...singers().map((_,k)=>k),-1]:[0];
+  let recWho=0;
+  const inTrack=i=>!isDuet()||lineWho(lines[i])===recWho;
   function mk(h,r,a,b){
     const L={h,r,...align(h,r)}; const n=L.units.length;
     L.a=(Array.isArray(a)&&a.length===n)?a.slice():new Array(n).fill(null);
@@ -3227,7 +3253,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     return {lines,hadOld:true,kept,partial,fresh};
   }
   // flat index helpers
-  function flat(){ const f=[]; lines.forEach((l,i)=>l.units.forEach((u,k)=>f.push([i,k]))); return f; }
+  function flat(){ const f=[]; lines.forEach((l,i)=>{ if(!inTrack(i)) return; l.units.forEach((u,k)=>f.push([i,k])); }); return f; }
   let F=[];
   function rebuild(){ F=flat(); if(cur>F.length) cur=F.length; }
 
@@ -3239,7 +3265,11 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     if(nx!=null && (k+1<l.units.length || nx-l.a[k]<=MAXTAIL*2)) return Math.max(l.a[k]+.05, k+1<l.units.length?nx:Math.min(nx,l.a[k]+MAXTAIL));
     return l.a[k]+MAXTAIL;
   }
-  function nextStartAfter(i,k){ const l=lines[i]; if(k+1<l.units.length) return l.a[k+1]; for(let j=i+1;j<lines.length;j++) if(lines[j].a[0]!=null) return lines[j].a[0]; return null; }
+  function nextStartAfter(i,k){ const l=lines[i]; if(k+1<l.units.length) return l.a[k+1];
+    if(isDuet()){ const w=lineWho(l), t0=l.a[k]; let best=null;
+      lines.forEach((L,j)=>{ if(j===i) return; const s=L.a[0]; if(s==null||t0==null||s<=t0) return; const v=lineWho(L); if(v!==w&&v!==-1&&w!==-1) return; if(best==null||s<best) best=s; });
+      return best; }
+    for(let j=i+1;j<lines.length;j++) if(lines[j].a[0]!=null) return lines[j].a[0]; return null; }
   function lineTimed(i){ const l=lines[i]; return l.a.length && l.a.every(x=>x!=null); }
   function lEnd(i){ const l=lines[i]; return uEnd(i,l.units.length-1); }
   // fill gaps for partially-timed lines (display only): interpolate missing starts
@@ -3273,17 +3303,55 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     window.open(u,'_blank','noopener'); };
   $('parseBtn').onclick=()=>{
     loadHap($('hapIn').value); try{ localStorage.setItem('taigi-ktv-hap',$('hapIn').value); }catch(e){}
-    const p=parse($('lyricsIn').value); if(!p.length){ $('parseInfo').textContent='沒有讀到歌詞'; return; }
-    const M=mergeLines(lines,p); lines=M.lines;
+    let M;
+    if(isDuet()){
+      const all=[], tot={hadOld:false,kept:0,partial:0,fresh:0};
+      duoTracks().forEach(w=>{ const ta=document.querySelector('.duoIn[data-w="'+w+'"]'); const p=parse(ta?ta.value:''); if(!p.length) return;
+        const R=mergeLines(lines.filter(l=>lineWho(l)===w),p); R.lines.forEach(l=>{ l.who=w; all.push(l); });
+        tot.hadOld=tot.hadOld||R.hadOld; tot.kept+=R.kept; tot.partial+=R.partial; tot.fresh+=R.fresh; });
+      if(!all.length){ $('parseInfo').textContent='沒有讀到歌詞'; return; }
+      lines=all; M=tot; $('lyricsIn').value=lines.map(l=>l.h+(l.r?'\n'+l.r:'')).join('\n');
+      if(!lines.some(l=>lineWho(l)===recWho)) recWho=lineWho(lines[0]);
+    } else {
+      const p=parse($('lyricsIn').value); if(!p.length){ $('parseInfo').textContent='沒有讀到歌詞'; return; }
+      M=mergeLines(lines,p); lines=M.lines; }
     const bad=lines.filter(l=>!l.aligned&&!l.nor).length;
     const keptMsg=M.hadOld?(M.kept?`，保留了 ${M.kept} 句的時間`+(M.partial?`（${M.partial} 句只保留部分）`:'')+(M.fresh?`，${M.fresh} 句要重新對時`:''):'，時間需要重新對'):'';
     $('parseInfo').innerHTML=`讀到 ${lines.length} 句`+keptMsg+(bad?`，<span style="color:var(--accent)">${bad} 句字數和音節數對不上（列表標紅）</span>`:'');
-    readVoc(); markVocab(); cur=0; firstUntimed(); rebuild(); renderList(); renderRec(); updateTitle(); save(); drawTL(); commit('讀入歌詞');
+    readVoc(); markVocab(); cur=0; slotIdx[0]=slotIdx[1]=undefined; firstUntimed(); rebuild(); renderList(); renderRec(); paintDuoRec(); updateTitle(); save(); drawTL(); commit('讀入歌詞');
   };
+  // one lyrics box per singer, plus 合唱; the boxes keep what was typed when the singer list changes
+  function renderDuo(fromLines){
+    const box=$('duoBox'), duo=isDuet();
+    $('lyricsIn').style.display=duo?'none':''; box.style.display=duo?'block':'none';
+    if(!duo){ paintDuoRec(); return; }
+    const keep={}; box.querySelectorAll('.duoIn').forEach(t=>{ keep[t.dataset.w]=t.value; });
+    const tr=duoTracks(), sig=tr.join(',');
+    if(box.dataset.sig!==sig){
+      box.dataset.sig=sig;
+      box.innerHTML=tr.map(w=>`<div class="duo-t"><div class="dl"><i data-wc="${w}"></i><span data-wn="${w}"></span></div><textarea class="duoIn" data-w="${w}" placeholder="${w<0?'兩個人一起唱的句子貼這裡（只要貼一次）':'這位歌手唱的句子，一行漢字、一行台羅'}"></textarea></div>`).join('');
+      box.querySelectorAll('.duoIn').forEach(t=>{ if(keep[t.dataset.w]!=null) t.value=keep[t.dataset.w]; });
+      fromLines=fromLines||![...box.querySelectorAll('.duoIn')].some(t=>t.value.trim());
+    }
+    if(fromLines){ box.querySelectorAll('.duoIn').forEach(t=>{ const w=+t.dataset.w; t.value=lines.filter(l=>lineWho(l)===w).map(l=>l.h+(l.r?'\n'+l.r:'')).join('\n'); });
+      const t0=box.querySelector('.duoIn[data-w="0"]'); if(t0&&!lines.length&&!t0.value.trim()) t0.value=$('lyricsIn').value; }
+    box.querySelectorAll('[data-wc]').forEach(el=>{ el.style.background=whoBg(+el.dataset.wc); });
+    box.querySelectorAll('[data-wn]').forEach(el=>{ const w=+el.dataset.wn; el.textContent=w<0?'合唱（一起唱）':whoName(w)+' 唱的'; });
+    paintDuoRec();
+  }
+  function paintDuoRec(){
+    const el=$('duoRec'); if(!isDuet()){ el.style.display='none'; el.innerHTML=''; recWho=0; return; }
+    const tr=duoTracks(); if(!tr.includes(recWho)) recWho=tr[0];
+    el.style.display='inline-flex';
+    el.innerHTML='對時：'+tr.map(w=>`<button data-w="${w}" class="${w===recWho?'on':''}" style="${w===recWho?'background:'+whoBg(w):''}">${esc(whoName(w))}</button>`).join('');
+  }
+  $('duoRec').addEventListener('click',e=>{ const b=e.target.closest('button[data-w]'); if(!b) return; const w=+b.dataset.w; if(w===recWho) return;
+    if(rec) stopRec(''); recWho=w; firstUntimed(); renderRec(); paintDuoRec(); setTimeout(parkFocus,0); });
   ['songTitle','songArtist'].forEach(id=>$(id).addEventListener('input',()=>{updateTitle();save();}));
+  $('songArtist').addEventListener('input',()=>{ renderDuo(); rebuild(); renderList(); renderRec(); });
 
   // ---------- storage
-  function dataObj(){ return {v:3,yt:ytId||undefined,scen:SCEN.on||undefined,voc:{on:$('vocOn').checked,words:$('vocIn').value,color:$('vocColor').value},crop:{x:cropF.x,y:cropF.y,w:cropF.w,h:cropF.h,s:+$('scrimV').value,a:$('cropAsp').value},hap:$('hapIn').value,title:$('songTitle').value,artist:$('songArtist').value,lines:lines.map(l=>({h:l.h,r:l.r,a:l.a,b:l.b}))}; }
+  function dataObj(){ return {v:3,yt:ytId||undefined,scen:SCEN.on||undefined,voc:{on:$('vocOn').checked,words:$('vocIn').value,color:$('vocColor').value},crop:{x:cropF.x,y:cropF.y,w:cropF.w,h:cropF.h,s:+$('scrimV').value,a:$('cropAsp').value},hap:$('hapIn').value,title:$('songTitle').value,artist:$('songArtist').value,lines:lines.map(l=>(typeof l.who==='number'?{h:l.h,r:l.r,a:l.a,b:l.b,who:l.who}:{h:l.h,r:l.r,a:l.a,b:l.b}))}; }
   const nfc=x=>{ try{ return String(x||'').normalize('NFC'); }catch(e){ return String(x||''); } };
   const sameName=(a,b)=>nfc(a)===nfc(b);
   // 預設一律是學生模式；只有老師這台瀏覽器（網址加過一次 ?teacher）才會看到編輯器入口。?student 永遠強制學生模式。
@@ -3307,13 +3375,14 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
         if(Array.isArray(l.t)&&l.t.length===n) a=l.t.slice(); else { a=new Array(n).fill(null); a[0]=l.s; }
         b=new Array(n).fill(null); if(typeof l.e==='number') b[n-1]=l.e;
       }
-      return mk(String(l.h||''),String(l.r||''),a,b);
+      const L=mk(String(l.h||''),String(l.r||''),a,b); if(typeof l.who==='number') L.who=l.who; return L;
     });
     $('lyricsIn').value=lines.map(l=>l.h+(l.r?'\n'+l.r:'')).join('\n');
     if(o.yt&&/^[A-Za-z0-9_-]{11}$/.test(o.yt)){ loadYT(o.yt,{quiet:true}); } else if(ytp){ clearYT(true); }
     setScen(!!o.scen,true);
     { const v=o.voc||{}; $('vocOn').checked=!!v.on; $('vocIn').value=v.words||''; $('vocColor').value=v.color||'#ff4d4d'; $('vocBody').style.display=v.on?'block':'none'; }
     readVoc(); markVocab(); slotIdx[0]=slotIdx[1]=undefined;
+    recWho=0; renderDuo(true);
     rebuild(); firstUntimed(); renderList(); renderRec(); updateTitle();
   }
   function firstUntimed(){ rebuild(); const k=F.findIndex(([i,k])=>lines[i].a[k]==null); cur=k<0?F.length:k; }
@@ -3566,7 +3635,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     if(lastK<n-1){ const span=(t-lastA)/(n-lastK); for(let m=lastK+1;m<n;m++){ l.a[m]=r2(lastA+span*(m-lastK)); l.b[m]=null; } }
     l.b[n-1]=t;
     // jump the cursor to the first char of the next line
-    const g=F.findIndex(([i,k])=>i===li+1&&k===0); cur=g<0?F.length:g;
+    let g=cur; while(g<F.length&&F[g][0]===li) g++; cur=g;
     flash('endBtn');
     if(cur>=F.length){ stopRec('全部對好了！按上面的播放鈕看看'); return; }
     renderRec(); markListThrottled(); save();
@@ -3641,9 +3710,11 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     rebuild();
     const v=$('recView');
     if(!lines.length){ v.innerHTML='<div style="color:var(--muted);font-size:14px">讀入歌詞後，這裡會顯示要跟唱的字。</div>'; return; }
-    const ci=cur<F.length?F[cur][0]:lines.length-1;
-    let h=''; if(ci>0) h+=boxes(ci-1,true);
-    h+=boxes(ci); if(ci+1<lines.length) h+=boxes(ci+1);
+    if(!F.length){ v.innerHTML='<div style="color:var(--muted);font-size:14px">'+(isDuet()?esc(whoName(recWho))+' 還沒有歌詞 —— 在左邊這位歌手的框貼上歌詞，再按「讀入歌詞」。':'讀入歌詞後，這裡會顯示要跟唱的字。')+'</div>'; $('recStatus').textContent=''; return; }
+    const order=[...new Set(F.map(x=>x[0]))];
+    const ci=cur<F.length?F[cur][0]:order[order.length-1], p=order.indexOf(ci);
+    let h=''; if(p>0) h+=boxes(order[p-1],true);
+    h+=boxes(ci); if(p+1<order.length) h+=boxes(order[p+1]);
     v.innerHTML=h;
     const done=F.filter(([i,k])=>lines[i].a[k]!=null).length;
     if(!rec) $('recStatus').textContent=done?`已對好 ${done} / ${F.length} 個字`+(cur<F.length?`，下一個：第 ${F[cur][0]+1} 句「${lines[F[cur][0]].units[F[cur][1]].c}」`:''):'';
@@ -3662,11 +3733,11 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     box.innerHTML=lines.map((l,i)=>{ const n=l.a.filter(x=>x!=null).length;
       return `<div class="li${picked.has(i)?' picked':''}" data-i="${i}"><label class="pk"><input type="checkbox" data-pick="${i}"${picked.has(i)?' checked':''}></label><span class="n">${i+1}</span>
       <span class="t">${l.a[0]==null?'<span class="unset">—</span>':fmtShort(l.a[0])+'.'+String(Math.floor((l.a[0]%1)*10))}<br><small style="color:${n===l.units.length?'#4f8a3a':'var(--muted)'}">${n}/${l.units.length} 字</small></span>
-      <span class="tx"><b>${esc(l.h)}</b>${l.nor?'<small class="rom" style="opacity:.6">（不標台羅）</small>':(l.r?`<small class="rom">${esc(l.r)}</small>`:'')}${(!l.aligned&&!l.nor)?`<span class="warn">${l.nh} 個字、${l.ns} 個音節，對不上</span>`:''}</span></div>`; }).join('');
+      <span class="tx">${isDuet()?`<span class="wtag" style="background:${whoBg(lineWho(l))}">${esc(whoName(lineWho(l)))}</span>`:''}<b>${esc(l.h)}</b>${l.nor?'<small class="rom" style="opacity:.6">（不標台羅）</small>':(l.r?`<small class="rom">${esc(l.r)}</small>`:'')}${(!l.aligned&&!l.nor)?`<span class="warn">${l.nh} 個字、${l.ns} 個音節，對不上</span>`:''}</span></div>`; }).join('');
     lastMark=''; markList(); pickInfo();
   }
   let lastMark='', mlT=0;
-  function curLine(t){ let k=-1; lines.forEach((l,i)=>{ if(l.a[0]!=null&&l.a[0]<=t) k=i; }); return k; }
+  function curLine(t){ let k=-1, bt=-Infinity; const duo=isDuet(); lines.forEach((l,i)=>{ const a=l.a[0]; if(a!=null&&a<=t&&(!duo||a>=bt)){ bt=a; k=i; } }); return k; }
   function markList(){
     const c=curLine(audio.currentTime); const key=c+'|'+sel; if(key===lastMark) return; lastMark=key;
     document.querySelectorAll('#lineList .li').forEach(el=>{ const i=+el.dataset.i; el.classList.toggle('cur',i===c); el.classList.toggle('sel',i===sel); });
@@ -3675,7 +3746,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   // ---------- undo / redo across the editing operations (keeps the last few states)
   const HIST=5;
   let hist=[], hpos=-1;
-  const snapState=()=>JSON.stringify({l:lines.map(l=>({h:l.h,r:l.r,a:l.a,b:l.b})),x:$('lyricsIn').value,t:$('songTitle').value,ar:$('songArtist').value});
+  const snapState=()=>JSON.stringify({l:lines.map(l=>({h:l.h,r:l.r,a:l.a,b:l.b,w:l.who})),x:$('lyricsIn').value,t:$('songTitle').value,ar:$('songArtist').value});
   function paintHist(){
     const u=$('uBtn'), r=$('rBtn');
     u.disabled=hpos<=0; r.disabled=hpos>=hist.length-1;
@@ -3691,10 +3762,10 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   }
   function applyState(j){
     const o=JSON.parse(j);
-    lines=o.l.map(l=>mk(l.h,l.r,l.a,l.b));
+    lines=o.l.map(l=>{ const L=mk(l.h,l.r,l.a,l.b); if(typeof l.w==='number') L.who=l.w; return L; });
     $('lyricsIn').value=o.x; $('songTitle').value=o.t||''; $('songArtist').value=o.ar||'';
     picked.clear(); sel=-1; undoStack=[]; lastTapT=null;
-    rebuild(); firstUntimed(); slotIdx[0]=slotIdx[1]=undefined;
+    renderDuo(true); rebuild(); firstUntimed(); slotIdx[0]=slotIdx[1]=undefined;
     save(); renderList(); renderRec(); updateTitle(); edTitle(); drawTL(); paintHist();
   }
   function goHist(d,msg){
@@ -3721,7 +3792,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   $('pickAll').onclick=()=>{ lines.forEach((l,i)=>picked.add(i)); renderList(); };
   $('pickNone').onclick=()=>{ picked.clear(); renderList(); };
   function afterEdit(msg){
-    undoStack=[]; rebuild(); firstUntimed(); slotIdx[0]=slotIdx[1]=undefined;
+    undoStack=[]; renderDuo(true); rebuild(); firstUntimed(); slotIdx[0]=slotIdx[1]=undefined;
     save(); renderList(); renderRec(); drawTL(); $('pickInfo').textContent=msg; commit(msg.replace(/[，,].*$/,''));
   }
   $('pickClear').onclick=()=>{
@@ -3741,7 +3812,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     afterEdit(`已刪除 ${n} 句`);
   });
   $('lineList').addEventListener('click',e=>{ if(e.target.closest('label.pk')) return; const li=e.target.closest('.li[data-i]'); if(!li) return; const i=+li.dataset.i;
-    sel=i; const g=F.findIndex(([a,b])=>a===i&&b===0); if(!rec && g>=0){ cur=g; renderRec(); }
+    sel=i; if(isDuet()&&!rec&&lineWho(lines[i])!==recWho){ recWho=lineWho(lines[i]); rebuild(); paintDuoRec(); } const g=F.findIndex(([a,b])=>a===i&&b===0); if(!rec && g>=0){ cur=g; renderRec(); }
     if(lines[i].a[0]!=null && !rec){ audio.currentTime=Math.max(0,lines[i].a[0]-0.6); }
     lastMark=''; markList(); edTitle(); drawTL(); });
 
@@ -3754,11 +3825,18 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       return `<span class="u${u.ws?' ws':''}${u.gp?' gp':''}${u.j?' jn':''}${u.voc?' voc':''}"${rw?' data-rw="1"':''}${lk?' data-lk="1"':''}><span class="layer base">${inner}</span><span class="layer fill" aria-hidden="true">${inner}</span></span>`; }).join('');
     const rom=(!l.aligned&&!l.nor&&l.r&&!l.units.every(u=>isRomU(u.c)))?`<span class="romwrap"><span class="romline"><span class="base">${esc(dotless(l.r))}</span><span class="fill" aria-hidden="true">${esc(dotless(l.r))}</span></span></span>`:'';
     const hys=l.aligned?l.units.map((u,k)=>u.j&&!isRomU(u.c)?`<span class="hy${(u.voc&&l.units[k+1]&&l.units[k+1].voc)?' voc':''}" data-k="${k}">${u.j}</span>`:'').join(''):'';
-    return `<span class="lyr${l.nor?' nor':''}">${units}${hys}</span>${rom}`;
+    const who=isDuet()?`<span class="who" style="--wc:${whoColor(lineWho(l))};background:${whoBg(lineWho(l))}">${esc(whoName(lineWho(l)))}</span>`:'';
+    return `<span class="lyr${l.nor?' nor':''}">${who}${units}${hys}</span>${rom}`;
   }
   const slots=[$('slotA'),$('slotB')], slotIdx=[undefined,undefined];
   let hyDirty=true;
-  function setSlot(k,i){ const el=slots[k]; if(slotIdx[k]!==i){ slotIdx[k]=i; el.innerHTML=(i==null)?'':lineHTML(lines[i]); placeHy(el); } return el; }
+  // the slot is rebuilt when its line changes in any way — a new index, a re-read line object (the
+  // old index-only check kept showing a stale line after the lyrics were edited), or another singer colour
+  const slotLine=[null,null], slotSig=['',''];
+  function setSlot(k,i){ const el=slots[k]; const L=i==null?null:lines[i]; const w=L?lineWho(L):0; const sig=(L&&isDuet())?whoColor(w)+'|'+whoName(w)+'|'+singers().length:'';
+    if(slotIdx[k]!==i||slotLine[k]!==L||slotSig[k]!==sig){ slotIdx[k]=i; slotLine[k]=L; slotSig[k]=sig; el.innerHTML=L?lineHTML(L):'';
+      if(sig) el.style.setProperty('--ktv-fill',whoColor(w)); else el.style.removeProperty('--ktv-fill'); placeHy(el); }
+    return el; }
   // put each hyphen exactly halfway between the end of one syllable and the start of the next
   function placeHy(el){
     const lyr=el.querySelector('.lyr'); if(!lyr) return;
@@ -3785,12 +3863,20 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   function stageState(t){
     const ti=[], st={}, en={}; lines.forEach((l,i)=>{ if(l.a[0]!=null){ ti.push(i); const tm=times(i); st[i]=tm.a[0]; en[i]=tm.b[tm.b.length-1]; } });
     if(!ti.length) return {empty:true,title:true,dots:0,want:[null,null]};
-    const blocks=[]; let cb=[];
-    ti.forEach((i,q)=>{ if(q>0 && st[i]-en[ti[q-1]]>GAP){ blocks.push(cb); cb=[]; } cb.push(i); }); blocks.push(cb);
-    const blk=blocks.find(B=>t>=st[B[0]]-LEAD && t<en[B[B.length-1]]);
+    const duo=isDuet();
+    if(duo) ti.sort((x,y)=>st[x]-st[y]||x-y);      // by time: a duet keeps each singer's lines together in the list
+    const blocks=[]; let cb=[], mx=-Infinity;
+    ti.forEach((i,q)=>{ if(q>0 && st[i]-(duo?mx:en[ti[q-1]])>GAP){ blocks.push(cb); cb=[]; } cb.push(i); mx=Math.max(mx,en[i]); }); blocks.push(cb);
+    const bEnd=B=>duo?Math.max(...B.map(i=>en[i])):en[B[B.length-1]];
+    const blk=blocks.find(B=>t>=st[B[0]]-LEAD && t<bEnd(B));
     let dots=0; const want=[null,null];
     if(blk){ const bs=st[blk[0]]; if(t<bs && bs-t<=4) dots=Math.ceil(bs-t);
-      blk.filter(i=>en[i]>t).slice(0,2).forEach(i=>{ want[blk.indexOf(i)%2]=i; }); }
+      // each line gets one row for its whole life: top/bottom by turns, unless the other row is
+      // still singing when it starts (two singers overlapping) — then it takes the free row
+      if(!duo) blk.filter(i=>en[i]>t).slice(0,2).forEach(i=>{ want[blk.indexOf(i)%2]=i; });
+      else { const slotOf={}, last=[null,null];
+      blk.forEach((i,q)=>{ let s=q%2; const busy=x=>x!=null&&en[x]>st[i]+0.05; if(busy(last[s])&&!busy(last[1-s])) s=1-s; slotOf[i]=s; last[s]=i; });
+      blk.filter(i=>en[i]>t).slice(0,3).forEach(i=>{ const s=slotOf[i]; if(want[s]==null) want[s]=i; }); } }
     return {empty:false,title:t<st[ti[0]],dots,want};
   }
   function render(){
@@ -4314,7 +4400,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     lastFile=null; peaks=null; $('audioFile').value=''; $('audioName').textContent='選擇音檔或影片（mp3 / m4a / wav / mp4 / mov）'; $('waveStatus').textContent='';
     setInst(null); dropAudio('__inst'); dropAudio('__current'); setVox('orig'); $('instBox').style.display='none';
     lines=[]; F=[]; cur=0; sel=-1; undoStack=[]; playStop=null; curPid=null; fileHandle=null; fileName=null;
-    ['songTitle','songArtist','lyricsIn','dataBox'].forEach(id=>$(id).value='');
+    ['songTitle','songArtist','lyricsIn','dataBox'].forEach(id=>$(id).value=''); recWho=0; renderDuo(true);
     $('vocOn').checked=false; $('vocIn').value=''; $('vocColor').value='#ff4d4d'; $('vocBody').style.display='none'; readVoc();
     setScen(false,true); cropF={x:0,y:0,w:1,h:1}; $('cropAsp').value='1.7778'; $('scrimV').value=35; applyCrop();
     slotIdx[0]=slotIdx[1]=undefined; setSlot(0,null); setSlot(1,null); hideAsk();
@@ -4349,10 +4435,10 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   function makeDrawer(cv){
     const g=cv.getContext('2d',{alpha:false,willReadFrequently:CPUCANVAS}), W=cv.width, H=cv.height;
     g.imageSmoothingEnabled=true; try{ g.imageSmoothingQuality='high'; }catch(e){}
-    const fill=$('fillColor').value, showR=$('showRom').checked; const VOCC=VOC.color, VOCT=vocTint(VOC.color);
+    const fill=$('fillColor').value, fillAll=fill, showR=$('showRom').checked; const VOCC=VOC.color, VOCT=vocTint(VOC.color);
     const HS=+$('fsize').value*H/530, RR=+$('rsize').value/100, X0=W*0.045, BOT=H*0.945;
     const bg=g.createRadialGradient(W*.2,H*.1,0,W*.2,H*.1,W*1.15); bg.addColorStop(0,'#22305e'); bg.addColorStop(.6,'#0b0d1a'); bg.addColorStop(1,'#0b0d1a');
-    const cache={};
+    const cache={}, duo=isDuet();
     function lay(i){
       if(cache[i]) return cache[i];
       const l=lines[i]; let hs=HS, rs=HS*RR, L;
@@ -4361,12 +4447,20 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
         let x=0; const us=l.units.map((u,k)=>{ const m=hs*.016; if(k>0) x+= m + (u.ws?hs*(l.nor?.30:.10):0); const w=Math.max(hw[k],rw[k]+rs*.10); const o={x,w,hw:hw[k],rw:rw[k]}; x+=w+(u.j&&showR?rs*.34:0); return o; });
         g.font=`${rs}px Huninn`; const romW=(!l.aligned&&!l.nor&&showR&&l.r)?g.measureText(dotless(l.r)).width:0;
         return {us,w:Math.max(x,romW),romW,hs,rs,h:hs*1.18+(showR?rs*1.35:0)}; };
-      L=build(); if(L.w>W*.91){ const f=W*.91/L.w; hs*=f; rs*=f; L=build(); }
+      L=build();
+      const tag=()=>{ if(!duo){ L.tag=null; return; } const fs=hs*.34; g.font=`bold ${fs}px Huninn`; const nm=whoName(lineWho(l)); const tw=g.measureText(nm).width+fs*1.24, gap=hs*.22;
+        L.tag={nm,fs,w:tw,gap}; L.us.forEach(o=>{ o.x+=tw+gap; }); L.w+=tw+gap; };
+      tag(); if(L.w>W*.91){ const f=W*.91/L.w; hs*=f; rs*=f; L=build(); tag(); }
       return cache[i]=L;
     }
     function text(str,x,y,size,color,stroke){ g.font=`${size}px Huninn`; g.lineJoin='round'; g.lineWidth=stroke; g.strokeStyle='#0b0d1a'; g.strokeText(str,x,y); g.fillStyle=color; g.fillText(str,x,y); }
     function drawLine(i,slot,t,yTop){
-      const l=lines[i], L=lay(i), tm=times(i); const x0=slot===0?X0:W-X0-L.w;
+      const l=lines[i], L=lay(i), tm=times(i); const x0=slot===0?X0:W-X0-L.w; const fill=duo?whoColor(lineWho(l)):fillAll;
+      if(L.tag){ const T=L.tag, ph=T.fs*1.45, py=yTop+L.hs*.30, w=lineWho(l), rr=ph/2;
+        let bgc=whoColor(w); if(w<0){ bgc=g.createLinearGradient(x0,0,x0+T.w,0); bgc.addColorStop(0,whoColor(0)); bgc.addColorStop(1,whoColor(1)); }
+        g.save(); g.beginPath(); g.moveTo(x0+rr,py); g.lineTo(x0+T.w-rr,py); g.arc(x0+T.w-rr,py+rr,rr,-Math.PI/2,Math.PI/2); g.lineTo(x0+rr,py+ph); g.arc(x0+rr,py+rr,rr,Math.PI/2,Math.PI*1.5); g.closePath();
+        g.shadowColor='rgba(0,0,0,.45)'; g.shadowBlur=T.fs*.25; g.fillStyle=bgc; g.fill(); g.shadowBlur=0;
+        g.font=`bold ${T.fs}px Huninn`; g.textAlign='center'; g.textBaseline='middle'; g.fillStyle='#0b0d1a'; g.fillText(T.nm,x0+T.w/2,py+ph/2+T.fs*.04); g.restore(); }
       const yH=yTop+L.hs*0.98, yR=yTop+L.hs*1.18+L.rs*1.05; const sk=Math.max(3,L.hs/7), sr=Math.max(2,L.rs/4.5);
       g.textAlign='center'; g.textBaseline='alphabetic';
       l.units.forEach((u,k)=>{ const U=L.us[k], cx=x0+U.x+U.w/2; const a=tm.a[k], b=tm.b[k]; const p=t<=a?0:t>=b?1:(t-a)/Math.max(.02,b-a);
@@ -5220,7 +5314,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     if(rec) stopRec('');
     audio.pause(); try{ audio.removeAttribute('src'); audio.load(); }catch(e){}
     peaks=null; lines=[]; F=[]; cur=0; sel=-1; undoStack=[]; playStop=null; curPid=null; renderProjSel();
-    ['songTitle','songArtist','lyricsIn','dataBox'].forEach(id=>$(id).value='');
+    ['songTitle','songArtist','lyricsIn','dataBox'].forEach(id=>$(id).value=''); recWho=0; renderDuo(true);
     if(ytp) clearYT(true); $('audioFile').value=''; $('audioName').textContent='選擇音檔或影片（mp3 / m4a / wav / mp4 / mov）'; lastFile=null; setInst(null); dropAudio('__inst'); setVox('orig'); syncVideoUI(); dropAudio('__current'); hideAsk();
     $('hapIn').value=DEFAULT_HAP; loadHap(DEFAULT_HAP);
     $('vocOn').checked=false; $('vocIn').value=''; $('vocColor').value='#ff4d4d'; $('vocBody').style.display='none'; readVoc();
@@ -5875,7 +5969,10 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       const hiCover=(x,cb)=>{ const u=coverUrl(x); if(!u) return cb(''); const m=/i\.ytimg\.com\/vi\/([A-Za-z0-9_-]{11})\//.exec(u); if(!m) return cb(u);
         const k=m[1]; if(covCache[k]) return cb(covCache[k]);
         const im=new Image(); im.onload=()=>{ const best=im.naturalWidth>400?im.src:u; covCache[k]=best; cb(best); }; im.onerror=()=>{ covCache[k]=u; cb(u); }; im.src='https://i.ytimg.com/vi/'+k+'/maxresdefault.jpg'; };
-      const curLineAt=t=>{ let k=-1; for(let i=0;i<lines.length;i++){ const a=lines[i].a; if(a&&a[0]!=null&&a[0]<=t+0.05) k=i; } if(k<0) return -1; const e=lEnd(k); if(e==null||t<=e+1.4) return k; let nx=null; for(let j=k+1;j<lines.length;j++){ const a=lines[j].a; if(a&&a[0]!=null){ nx=a[0]; break; } } return (nx!=null&&nx-e<6)?k:-1; };
+      const curLineAt=t=>{ const duo=isDuet(); let k=-1, bt=-Infinity; for(let i=0;i<lines.length;i++){ const a=lines[i].a; if(a&&a[0]!=null&&a[0]<=t+0.05&&(!duo||a[0]>=bt)){ bt=a[0]; k=i; } } if(k<0) return -1; const e=lEnd(k); if(e==null||t<=e+1.4) return k; let nx=null;
+        if(duo){ for(let j=0;j<lines.length;j++){ const a=lines[j].a; if(a&&a[0]!=null&&a[0]>bt&&(nx==null||a[0]<nx)) nx=a[0]; } }
+        else for(let j=k+1;j<lines.length;j++){ const a=lines[j].a; if(a&&a[0]!=null){ nx=a[0]; break; } }
+        return (nx!=null&&nx-e<6)?k:-1; };
       // 一次只顯示一句：舊的淡出、換字、新的淡入，不會疊在一起
       const setLine=k=>{
         if(k===shownL) return; shownL=k; clearTimeout(lnT);
