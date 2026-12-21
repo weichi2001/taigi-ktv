@@ -3840,8 +3840,15 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     if(k===NS.k) return NS.s;
     const st={}, en={}; ti.forEach(i=>{ const tm=times(i); st[i]=tm.a[0]; en[i]=tm.b[tm.b.length-1]; });
     ti.sort((x,y)=>st[x]-st[y]||x-y);
-    const set=new Set(); let pw=null, pe=-Infinity;
-    ti.forEach(i=>{ const w=lineWho(lines[i]); if(pw===null||w!==pw||st[i]-pe>=NAME_GAP) set.add(i); pw=w; pe=Math.max(pe,en[i]); });
+    // 每位歌手各算各的：這個人上一句唱完後，隔了 NAME_GAP 秒以上才開口，
+    // 或隔了 HANDOFF 秒以上、而且中間換別人唱過（輪流唱）才算新的一段。
+    // 兩個人同時唱（一個唱旋律、一個 rap）時，彼此的空檔很短，名牌就只在各自的第一句出現。
+    const HANDOFF=4, set=new Set(), last={};
+    ti.forEach(i=>{ const w=lineWho(lines[i]), pe=last[w];
+      if(pe==null) set.add(i);
+      else { const gap=st[i]-pe; const other=ti.some(j=>lineWho(lines[j])!==w&&st[j]>=pe-0.01&&st[j]<st[i]);
+        if(gap>=NAME_GAP||(gap>=HANDOFF&&other)) set.add(i); }
+      last[w]=Math.max(pe==null?-Infinity:pe,en[i]); });
     NS={k,s:set}; return set; }
   function lineHTML(l,showName){
     const units=l.units.map(u=>{ const inner=`<span class="uh">${esc(u.c)}</span>${l.aligned?`<span class="ur">${isRomU(u.c)?'&nbsp;':esc(dotless(u.s))||'&nbsp;'}</span>`:''}`;
