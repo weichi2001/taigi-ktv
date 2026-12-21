@@ -101,8 +101,10 @@ html.stuBoot.stuFail:not(:has(body.stu))::after{content:'載入失敗，請重�
   .slot.b{align-self:flex-end}
   .lyr{display:inline-flex;align-items:flex-end;flex-wrap:nowrap;white-space:nowrap}
   /* 對唱：每句前面一個小名牌，顏色和那位歌手的變色一樣 */
-  .lyr > .who{align-self:flex-start;flex:none;margin:calc(var(--hsize,56px)*.30) calc(var(--hsize,56px)*.22) 0 0;padding:.14em .62em;border-radius:999px;
-    font-size:calc(var(--hsize,56px)*.34);line-height:1.15;font-weight:700;color:#0b0d1a;background:var(--wc);box-shadow:0 1px 4px rgba(0,0,0,.45);letter-spacing:.04em}
+  /* 對唱：一段的第一句，在歌詞開頭的左上方掛一個小名牌（一半疊在歌詞上，不佔歌詞的寬度） */
+  .lyr.hasWho{position:relative}
+  .lyr > .who{position:absolute;left:0;bottom:100%;transform:translateY(42%);z-index:3;padding:.1em .6em;border-radius:999px;white-space:nowrap;pointer-events:none;
+    font-size:calc(var(--hsize,56px)*.30);line-height:1.2;font-weight:700;color:#0b0d1a;background:var(--wc);box-shadow:0 1px 4px rgba(0,0,0,.5);letter-spacing:.04em}
   .duo-t{margin-top:8px} .duo-t .dl{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:700;margin-bottom:4px}
   .duo-t .dl i{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none} .duo-t textarea{min-height:120px;margin-top:0}
   #duoRec{display:none;align-items:center;gap:4px;font-size:13px;color:var(--muted)}
@@ -3827,26 +3829,40 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   // ---------- KTV stage
   // 歌詞本身已經是羅馬拼音（沒有漢字／假名）的詞，底下不再重複顯示拼音
   const isRomU=c=>/\p{L}/u.test(c)&&!CJK.test(c)&&!KANA.test(c);
-  function lineHTML(l){
+  // 對唱名牌只出現在「一段」的第一句：換人唱，或停了 NAME_GAP 秒以上再開口
+  const NAME_GAP=8; let NS={k:null,s:new Set()};
+  function nameSet(){
+    if(!isDuet()) return NS.s.size?(NS={k:null,s:new Set()}).s:NS.s;
+    const ti=[]; lines.forEach((l,i)=>{ if(l.a[0]!=null) ti.push(i); });
+    const k=ti.map(i=>{ const tm=times(i); return i+':'+tm.a[0]+':'+tm.b[tm.b.length-1]+':'+lineWho(lines[i]); }).join(',')+'|'+singers().length;
+    if(k===NS.k) return NS.s;
+    const st={}, en={}; ti.forEach(i=>{ const tm=times(i); st[i]=tm.a[0]; en[i]=tm.b[tm.b.length-1]; });
+    ti.sort((x,y)=>st[x]-st[y]||x-y);
+    const set=new Set(); let pw=null, pe=-Infinity;
+    ti.forEach(i=>{ const w=lineWho(lines[i]); if(pw===null||w!==pw||st[i]-pe>=NAME_GAP) set.add(i); pw=w; pe=Math.max(pe,en[i]); });
+    NS={k,s:set}; return set; }
+  function lineHTML(l,showName){
     const units=l.units.map(u=>{ const inner=`<span class="uh">${esc(u.c)}</span>${l.aligned?`<span class="ur">${isRomU(u.c)?'&nbsp;':esc(dotless(u.s))||'&nbsp;'}</span>`:''}`;
       const rw=l.aligned&&isRomU(u.c)&&!u.nx, lk=!l.nor&&!u.nx&&(rw||/\p{Script=Han}/u.test(u.c));   // 整句寫 x 的華語／外語句不能查
       return `<span class="u${u.ws?' ws':''}${u.gp?' gp':''}${u.j?' jn':''}${u.voc?' voc':''}"${rw?' data-rw="1"':''}${lk?' data-lk="1"':''}><span class="layer base">${inner}</span><span class="layer fill" aria-hidden="true">${inner}</span></span>`; }).join('');
     const rom=(!l.aligned&&!l.nor&&l.r&&!l.units.every(u=>isRomU(u.c)))?`<span class="romwrap"><span class="romline"><span class="base">${esc(dotless(l.r))}</span><span class="fill" aria-hidden="true">${esc(dotless(l.r))}</span></span></span>`:'';
     const hys=l.aligned?l.units.map((u,k)=>u.j&&!isRomU(u.c)?`<span class="hy${(u.voc&&l.units[k+1]&&l.units[k+1].voc)?' voc':''}" data-k="${k}">${u.j}</span>`:'').join(''):'';
-    return `<span class="lyr${l.nor?' nor':''}">${units}${hys}</span>${rom}`;
+    const who=showName?`<span class="who" style="--wc:${whoColor(lineWho(l))};background:${whoBg(lineWho(l))}">${esc(whoName(lineWho(l)))}</span>`:'';
+    return `<span class="lyr${l.nor?' nor':''}${who?' hasWho':''}">${units}${hys}${who}</span>${rom}`;
   }
   const slots=[$('slotA'),$('slotB')], slotIdx=[undefined,undefined];
   let hyDirty=true;
   // the slot is rebuilt when its line changes in any way — a new index, a re-read line object (the
   // old index-only check kept showing a stale line after the lyrics were edited), or another singer colour
   const slotLine=[null,null], slotSig=['',''];
-  function setSlot(k,i){ const el=slots[k]; const L=i==null?null:lines[i]; const w=L?lineWho(L):0; const sig=(L&&isDuet())?whoColor(w)+'|'+whoName(w)+'|'+singers().length:'';
-    if(slotIdx[k]!==i||slotLine[k]!==L||slotSig[k]!==sig){ slotIdx[k]=i; slotLine[k]=L; slotSig[k]=sig; el.innerHTML=L?lineHTML(L):'';
+  function setSlot(k,i){ const el=slots[k]; const L=i==null?null:lines[i]; const w=L?lineWho(L):0; const shw=!!(L&&isDuet()&&nameSet().has(i)); const sig=(L&&isDuet())?whoColor(w)+'|'+whoName(w)+'|'+singers().length+'|'+shw:'';
+    if(slotIdx[k]!==i||slotLine[k]!==L||slotSig[k]!==sig){ slotIdx[k]=i; slotLine[k]=L; slotSig[k]=sig; el.innerHTML=L?lineHTML(L,shw):'';
       if(sig) el.style.setProperty('--ktv-fill',whoColor(w)); else el.style.removeProperty('--ktv-fill'); placeHy(el); }
     return el; }
   // put each hyphen exactly halfway between the end of one syllable and the start of the next
   function placeHy(el){
     const lyr=el.querySelector('.lyr'); if(!lyr) return;
+    { const wt=lyr.querySelector(':scope > .who'); if(wt){ const room=Math.max(0,el.offsetLeft+lyr.offsetLeft-6); wt.style.left=(-Math.min(wt.offsetWidth/2,room))+'px'; } }
     // offset geometry ignores the 90deg rotation of fullscreen, getBoundingClientRect does not
     const off=(n)=>{ let x=0,y=0,c=n; while(c&&c!==lyr){ x+=c.offsetLeft; y+=c.offsetTop; const op=c.offsetParent; if(op===lyr){ if(getComputedStyle(lyr).position==='static'){ x-=lyr.offsetLeft; y-=lyr.offsetTop; } break; } c=op; } return {x,y,w:n.offsetWidth}; };
     const us=lyr.querySelectorAll(':scope > .u');
@@ -4457,19 +4473,13 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
         g.font=`${rs}px Huninn`; const romW=(!l.aligned&&!l.nor&&showR&&l.r)?g.measureText(dotless(l.r)).width:0;
         return {us,w:Math.max(x,romW),romW,hs,rs,h:hs*1.18+(showR?rs*1.35:0)}; };
       L=build();
-      const tag=()=>{ L.tag=null; return; /* 字幕只用顏色分歌手，不寫名字 */ const fs=hs*.34; g.font=`bold ${fs}px Huninn`; const nm=whoName(lineWho(l)); const tw=g.measureText(nm).width+fs*1.24, gap=hs*.22;
-        L.tag={nm,fs,w:tw,gap}; L.us.forEach(o=>{ o.x+=tw+gap; }); L.w+=tw+gap; };
-      tag(); if(L.w>W*.91){ const f=W*.91/L.w; hs*=f; rs*=f; L=build(); tag(); }
+      const tag=()=>{ L.tag=null; if(!duo) return; const fs=hs*.30; g.font=`bold ${fs}px Huninn`; const nm=whoName(lineWho(l)); L.tag={nm,fs,w:g.measureText(nm).width+fs*1.2}; };
+      if(L.w>W*.91){ const f=W*.91/L.w; hs*=f; rs*=f; L=build(); } tag();
       return cache[i]=L;
     }
     function text(str,x,y,size,color,stroke){ g.font=`${size}px Huninn`; g.lineJoin='round'; g.lineWidth=stroke; g.strokeStyle='#0b0d1a'; g.strokeText(str,x,y); g.fillStyle=color; g.fillText(str,x,y); }
     function drawLine(i,slot,t,yTop){
       const l=lines[i], L=lay(i), tm=times(i); const x0=slot===0?X0:W-X0-L.w; const fill=duo?whoColor(lineWho(l)):fillAll;
-      if(L.tag){ const T=L.tag, ph=T.fs*1.45, py=yTop+L.hs*.30, w=lineWho(l), rr=ph/2;
-        let bgc=whoColor(w); if(w<0){ bgc=g.createLinearGradient(x0,0,x0+T.w,0); bgc.addColorStop(0,whoColor(0)); bgc.addColorStop(1,whoColor(1)); }
-        g.save(); g.beginPath(); g.moveTo(x0+rr,py); g.lineTo(x0+T.w-rr,py); g.arc(x0+T.w-rr,py+rr,rr,-Math.PI/2,Math.PI/2); g.lineTo(x0+rr,py+ph); g.arc(x0+rr,py+rr,rr,Math.PI/2,Math.PI*1.5); g.closePath();
-        g.shadowColor='rgba(0,0,0,.45)'; g.shadowBlur=T.fs*.25; g.fillStyle=bgc; g.fill(); g.shadowBlur=0;
-        g.font=`bold ${T.fs}px Huninn`; g.textAlign='center'; g.textBaseline='middle'; g.fillStyle='#0b0d1a'; g.fillText(T.nm,x0+T.w/2,py+ph/2+T.fs*.04); g.restore(); }
       const yH=yTop+L.hs*0.98, yR=yTop+L.hs*1.18+L.rs*1.05; const sk=Math.max(3,L.hs/7), sr=Math.max(2,L.rs/4.5);
       g.textAlign='center'; g.textBaseline='alphabetic';
       l.units.forEach((u,k)=>{ const U=L.us[k], cx=x0+U.x+U.w/2; const a=tm.a[k], b=tm.b[k]; const p=t<=a?0:t>=b?1:(t-a)/Math.max(.02,b-a);
@@ -4480,6 +4490,13 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
         if(u.j&&l.aligned&&showR&&k+1<l.units.length){ const N=L.us[k+1]; const ra=cx+U.rw/2, rb=x0+N.x+N.w/2-N.rw/2; const jv=u.voc&&l.units[k+1].voc; text(u.j,(ra+rb)/2,yR,L.rs,t>=b-0.001?(jv?VOCT:fill):(jv?VOCC:'#fff'),sr); } });
       if(!l.aligned&&!l.nor&&showR&&l.r){ g.textAlign='left'; const s=tm.a[0], e=tm.b[tm.b.length-1]; const p=Math.max(0,Math.min(1,(t-s)/Math.max(.2,e-s)));
         text(dotless(l.r),x0,yR,L.rs,'#fff',sr); if(p>0){ g.save(); g.beginPath(); g.rect(x0-2,yTop,L.romW*p+2,L.h+L.hs); g.clip(); g.font=`${L.rs}px Huninn`; g.fillStyle=fill; g.fillText(dotless(l.r),x0,yR); g.restore(); } }
+      const NSET=duo?nameSet():null;
+      if(L.tag&&NSET.has(i)){ const T=L.tag, ph=T.fs*1.4, w=lineWho(l), rr=ph/2;
+        const lx=Math.max(W*.008,x0-T.w/2), py=yTop+L.hs*.10-ph*.58;   // 左上方，名牌一半疊在歌詞開頭
+        let bgc=whoColor(w); if(w<0){ bgc=g.createLinearGradient(lx,0,lx+T.w,0); bgc.addColorStop(0,whoColor(0)); bgc.addColorStop(1,whoColor(1)); }
+        g.save(); g.beginPath(); g.moveTo(lx+rr,py); g.lineTo(lx+T.w-rr,py); g.arc(lx+T.w-rr,py+rr,rr,-Math.PI/2,Math.PI/2); g.lineTo(lx+rr,py+ph); g.arc(lx+rr,py+rr,rr,Math.PI/2,Math.PI*1.5); g.closePath();
+        g.shadowColor='rgba(0,0,0,.45)'; g.shadowBlur=T.fs*.25; g.fillStyle=bgc; g.fill(); g.shadowBlur=0;
+        g.font=`bold ${T.fs}px Huninn`; g.textAlign='center'; g.textBaseline='middle'; g.fillStyle='#0b0d1a'; g.fillText(T.nm,lx+T.w/2,py+ph/2+T.fs*.04); g.restore(); }
     }
     const scen=SCEN.on, vid=scen?scenEl:$('audio'), useVid=scen?true:hasVideo(); const sc=scrimVal();
     return function draw(t,frame){
