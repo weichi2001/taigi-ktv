@@ -3125,7 +3125,10 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       for(let i=0;i<=n;i++) for(let j=0;j<=m;j++){ if(cost[i][j]>=INF||j>=m) continue;
         const isX=XMARK.test(syl[j].s);
         if(isX){ // "x" in the 台羅 line: a foreign word in the 漢字 line, no 台羅 shown (may cover a few words, e.g. "I love you")
-          for(let L=1;i+L<=n&&hu[i+L-1].rom;L++){ const c=cost[i][j]+(L-1)*0.5; if(c<cost[i+L][j+1]){ cost[i+L][j+1]=c; from[i+L][j+1]=[i,j,L]; } }
+          // …or a stretch of 華語 written in 漢字 ("我愛你 是真的" / "guá ài lí x"); one x covers the whole stretch,
+          // but never a mix of letters and 漢字
+          const kind=hu[i]&&hu[i].rom;
+          for(let L=1;i+L<=n&&!!hu[i+L-1].rom===!!kind&&L<=40;L++){ const c=cost[i][j]+(L-1)*0.5; if(c<cost[i+L][j+1]){ cost[i+L][j+1]=c; from[i+L][j+1]=[i,j,L]; } }
           continue; }
         if(i<n){ const c=cost[i][j]+(hu[i].rom&&bare(hu[i].c)!==bare(syl[j].s)?1:0); if(c<cost[i+1][j+1]){ cost[i+1][j+1]=c; from[i+1][j+1]=[i,j,1]; } }
         for(const hp of HAP){ const L=[...hp.h].length; if(i+L>n) continue;
