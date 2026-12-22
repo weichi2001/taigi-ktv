@@ -4,12 +4,20 @@
 <script id="motion-js">(function(){var d=document.documentElement,K='tg-anim';function ap(){var o=false;try{o=localStorage.getItem(K)==='0'}catch(e){}d.classList.toggle('noanim',o)}ap();addEventListener('storage',function(e){if(!e.key||e.key===K)ap()});window.TGANIM={on:function(){try{return localStorage.getItem(K)!=='0'}catch(e){return true}},set:function(v){try{localStorage.setItem(K,v?'1':'0')}catch(e){}ap();try{var f=document.getElementById('ktvF');if(f&&f.contentWindow&&f.contentWindow.document)f.contentWindow.document.documentElement.classList.toggle('noanim',!v)}catch(e){}}}})();</script>
 
 <script>/* 學生模式（網址帶 ?student）：學生介面還沒準備好之前，編輯器一律不顯示；腳本壞掉也只會看到錯誤訊息，不會看到編輯器 */
-(function(){try{var d=document.documentElement;if(/[?&]student(=|&|$)/.test(location.search)||location.hash==='#student'){d.classList.add('stuBoot');setTimeout(function(){if(!document.body||!document.body.classList.contains('stu'))d.classList.add('stuFail')},9000)}}catch(e){}})();
+(function(){try{var d=document.documentElement;if(/[?&]student(=|&|$)/.test(location.search)||location.hash==='#student'){d.classList.add('stuBoot');
+var ok=function(){return document.body&&document.body.classList.contains('stu')};
+var ua=(navigator.userAgent.match(/(?:iPhone OS|CPU OS|Android|Chrome\/|Version\/)[ _\d.]*/g)||[]).join(' ').slice(0,60);
+/* 真的出錯：馬上顯示失敗，並把錯誤訊息印出來，學生截圖回報時就能看出原因 */
+addEventListener('error',function(e){if(ok()||d.classList.contains('stuFail'))return;d.setAttribute('data-err',String(e.message||'error').slice(0,120)+(e.lineno?' @'+e.lineno:'')+'\n'+ua);d.classList.add('stuFail')});
+/* 網路慢只是還沒載完：先顯示「載入較慢」，25 秒還沒好才當作失敗 */
+setTimeout(function(){if(!ok())d.classList.add('stuSlow')},8000);
+setTimeout(function(){if(!ok()){if(!d.hasAttribute('data-err'))d.setAttribute('data-err','逾時\n'+ua);d.classList.add('stuFail')}},25000)}}catch(e){}})();
 </script>
 <style>
 html.stuBoot body:not(.stu){visibility:hidden!important}
 html.stuBoot:not(:has(body.stu))::after{content:'台語歌廳載入中…';position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#121212;color:#b3b3b3;font:600 16px/1.6 system-ui,sans-serif;letter-spacing:.08em}
-html.stuBoot.stuFail:not(:has(body.stu))::after{content:'載入失敗，請重新整理頁面（若持續發生，請回報老師）'}
+html.stuBoot.stuSlow:not(:has(body.stu))::after{content:'網路比較慢，還在載入，請稍候…'}
+html.stuBoot.stuFail:not(:has(body.stu))::after{content:'載入失敗，請重新整理頁面（若持續發生，請把這個畫面截圖回報老師）\A\A' attr(data-err);white-space:pre-wrap;text-align:center;padding:0 24px;font-size:15px}
 </style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -3468,11 +3476,14 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       if(STU) [1500,3500].forEach(ms=>setTimeout(()=>{ if(A.dead||A._playing||A._autoMuted||!A._ready||!A._wantPlay||A._wantPlay.t0!==t0) return; try{ A._autoMuted=true; A.player.mute(); A.player.playVideo(); }catch(e){} },ms));
       setTimeout(()=>{ if(A._wantPlay&&A._wantPlay.t0===t0){ A._wantPlay=null; rej(new DOMException('YouTube 沒有開始播放','NotAllowedError')); } },6000);
     });
+    // 關掉 YouTube 字幕：只在剛就緒／剛開始播放時呼叫幾次。之前掛在 onApiChange 上，播放中會一直重複，疑似造成斷音
+    A.noCC=()=>{ const pl=A.player; if(!pl||A.dead) return; ['captions','cc'].forEach(m=>{ try{ pl.unloadModule&&pl.unloadModule(m); }catch(e){} }); try{ pl.setOption&&pl.setOption('captions','track',{}); }catch(e){} };
     A.pause=()=>{ if(A._ready) try{ A.player.pauseVideo(); }catch(e){} };
     A.destroy=()=>{ A.dead=true; A._playing=false; clearInterval(A._iv); try{ A.player&&A.player.destroy(); }catch(e){} A.player=null; };
     A.onState=st=>{
       // -1 unstarted, 0 ended, 1 playing, 2 paused, 3 buffering, 5 cued
       if(st===1&&A._autoMuted) ytUnmuteHint(A);
+      if(st===1&&!A._ccAfterPlay){ A._ccAfterPlay=true; setTimeout(()=>A.noCC(),400); setTimeout(()=>A.noCC(),2500); }   // 開始播放後再關兩次（手機常在這之後才打開字幕）；只在開頭做，播放中不再碰播放器
       if(st===1){ const was=A._playing; A._frozen=false; A._ended=false; sync(); A._playing=true; if(!A._dur) try{ A._dur=A.player.getDuration()||0; emit('durationchange'); }catch(e){}
         if(A._wantPlay){ const w=A._wantPlay; A._wantPlay=null; w.res(); } if(!was){ emit('play'); } emit('playing'); }
       else if(st===2){ sync(); if(A._playing){ A._playing=false; emit('pause'); } A._frozen=false; }
@@ -3540,7 +3551,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       const vars={autoplay:(STU&&window.__stuPlayReq?1:0),controls:0,disablekb:1,fs:0,iv_load_policy:3,cc_load_policy:0,modestbranding:1,playsinline:1,rel:0,enablejsapi:1}; if(origin) vars.origin=origin;
       mine.player=new Y.Player(host,{videoId:id,width:'100%',height:'100%',playerVars:vars,host:'https://www.youtube-nocookie.com',
         events:{
-                 onReady:()=>{ if(mine.dead) return; mine.onReady(); ytMsg('YouTube 已就緒（只能在網頁裡播放，無法匯出）'); applyCrop(); },
+                 onReady:()=>{ if(mine.dead) return; mine.noCC(); mine.onReady(); ytMsg('YouTube 已就緒（只能在網頁裡播放，無法匯出）'); applyCrop(); },
                  onStateChange:e=>{ const m=window.__ytCur; if(m&&!m.dead) m.onState(e.data); },
                  onPlaybackRateChange:e=>{ const m=window.__ytCur; if(m&&!m.dead){ m._rate=e.data||1; } },
                  onError:e=>{ const m=window.__ytCur; if(!m||m.dead) return; const c=e&&e.data; ytMsg(YT_ERR[c]||('YouTube 播放器錯誤（'+c+'）'),true); } }});
