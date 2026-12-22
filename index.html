@@ -3539,8 +3539,8 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       let origin; try{ if(location.protocol.startsWith('http')) origin=location.origin; }catch(e){}
       const vars={autoplay:(STU&&window.__stuPlayReq?1:0),controls:0,disablekb:1,fs:0,iv_load_policy:3,cc_load_policy:0,modestbranding:1,playsinline:1,rel:0,enablejsapi:1}; if(origin) vars.origin=origin;
       mine.player=new Y.Player(host,{videoId:id,width:'100%',height:'100%',playerVars:vars,host:'https://www.youtube-nocookie.com',
-        events:{ onApiChange:()=>{ noCC(mine.player); },
-                 onReady:()=>{ if(mine.dead) return; noCC(mine.player); mine.onReady(); ytMsg('YouTube 已就緒（只能在網頁裡播放，無法匯出）'); applyCrop(); },
+        events:{
+                 onReady:()=>{ if(mine.dead) return; mine.onReady(); ytMsg('YouTube 已就緒（只能在網頁裡播放，無法匯出）'); applyCrop(); },
                  onStateChange:e=>{ const m=window.__ytCur; if(m&&!m.dead) m.onState(e.data); },
                  onPlaybackRateChange:e=>{ const m=window.__ytCur; if(m&&!m.dead){ m._rate=e.data||1; } },
                  onError:e=>{ const m=window.__ytCur; if(!m||m.dead) return; const c=e&&e.data; ytMsg(YT_ERR[c]||('YouTube 播放器錯誤（'+c+'）'),true); } }});
@@ -3549,7 +3549,6 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     }catch(err){ if(!mine.dead) ytMsg((err&&err.message)||'YouTube 載入失敗',true); }
   }
   // 影片本身的 CC 字幕一律關掉，畫面上只留我們自己的歌詞
-  function noCC(pl){ if(!pl) return; ['captions','cc'].forEach(m=>{ try{ pl.unloadModule&&pl.unloadModule(m); }catch(e){} }); try{ pl.setOption&&pl.setOption('captions','track',{}); }catch(e){} }
   function clearYT(silent){
     if(!ytp) return;
     const old=ytp; ytp=null; ytId=null; old.destroy();
